@@ -8,6 +8,29 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var model = model
         Form {
+            Section {
+                Picker("Mode", selection: $model.settings.mode) {
+                    Text("Pindah (satu akun aktif)").tag(PoolMode.switchMode)
+                    Text("Gabung (otomatis)").tag(PoolMode.merge)
+                }
+                if model.settings.mode == .merge {
+                    Picker("Strategi", selection: $model.settings.strategy) {
+                        Text("Prioritas").tag(PoolStrategy.priority)
+                        Text("Bergilir").tag(PoolStrategy.roundRobin)
+                    }
+                }
+                Toggle("Chat native (tanpa web)", isOn: $model.settings.nativeChat)
+                if model.settings.nativeChat {
+                    Toggle("Konfirmasi sebelum oper konteks", isOn: $model.settings.confirmHandoff)
+                }
+            } header: {
+                Text("Pool")
+            } footer: {
+                Text(model.settings.nativeChat
+                     ? "Chat native bicara langsung ke gateway muse.ai (protokol tidak resmi, bisa berubah). Mode Gabung dan failover hanya berlaku di chat native; prioritas akun diatur di detail akun."
+                     : "Chat web menampilkan muse.ai asli per akun. Nyalakan chat native untuk mode Gabung, failover otomatis, dan persetujuan lintas akun.")
+            }
+
             Section("Saat dibuka") {
                 Picker("Akun saat dibuka", selection: $model.settings.openWithAccountId) {
                     Text("Akun terakhir dipakai").tag(UUID?.none)
@@ -47,6 +70,15 @@ struct SettingsView: View {
                 Button("Periksa semua sesi sekarang") {
                     Task { await model.checkAllSessions() }
                 }
+            }
+
+            Section {
+                Button("Impor dari Muara…", systemImage: "square.and.arrow.down") { model.present(.importBundle) }
+                Button("Persetujuan", systemImage: "hand.raised") { model.present(.approvals) }
+            } header: {
+                Text("Pool lintas perangkat")
+            } footer: {
+                Text("Ekspor akun dari Muara di Mac dengan scripts/export-from-muara.sh, lalu impor di sini dengan kata sandi bundle. Shortcuts: \"Ganti akun MusePool\" dan \"Akun MusePool berikutnya\" tersedia di aplikasi Shortcuts dan Action Button; widget Home Screen menampilkan akun aktif.")
             }
 
             Section {

@@ -7,7 +7,9 @@ struct ChatTab: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        if let account = model.activeAccount {
+        if model.settings.nativeChat {
+            NativeChatView()
+        } else if let account = model.activeAccount {
             VStack(spacing: 0) {
                 if !account.demo, account.displayState().needsLogin {
                     SessionBanner(account: account)

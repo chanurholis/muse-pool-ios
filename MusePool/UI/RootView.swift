@@ -43,7 +43,13 @@ struct RootView: View {
             case .add: AddAccountView()
             case .login(let account): LoginView(account: account)
             case .paste(let account): PasteCookieView(account: account)
+            case .approvals: ApprovalsView()
+            case .importBundle: ImportBundleView()
             }
+        }
+        .onOpenURL { url in model.handle(url: url) }
+        .onReceive(NotificationCenter.default.publisher(for: .musePoolPendingAction)) { _ in
+            model.applyPendingAction()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
             model.didReceiveMemoryWarning()

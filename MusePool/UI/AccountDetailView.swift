@@ -55,6 +55,12 @@ struct AccountDetailView: View {
                     if account.id != model.activeId && account.enabled {
                         Button("Jadikan akun aktif") { model.switchTo(account.id) }
                     }
+                    Stepper("Prioritas Gabung: \(account.priority)", value: Binding(
+                        get: { account.priority },
+                        set: { model.setPriority(account.id, $0) }), in: 0...9)
+                    if account.turns > 0 || account.errors > 0 {
+                        LabeledContent("Giliran / gagal", value: "\(account.turns) / \(account.errors)")
+                    }
                 }
 
                 if !account.demo {

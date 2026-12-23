@@ -7,3 +7,5 @@ DerivedData/
 *.xcworkspace/xcshareddata/swiftpm/
 # macOS
 .DS_Store
+MusePool/Info.plist
+MusePoolWidget/Info.plist

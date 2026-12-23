@@ -16,6 +16,8 @@ enum Presented: Identifiable, Equatable {
     case add
     case login(Account)
     case paste(Account)
+    case approvals
+    case importBundle
 
     var id: String {
         switch self {
@@ -23,6 +25,8 @@ enum Presented: Identifiable, Equatable {
         case .add: return "add"
         case .login(let a): return "login-\(a.id.uuidString)"
         case .paste(let a): return "paste-\(a.id.uuidString)"
+        case .approvals: return "approvals"
+        case .importBundle: return "import"
         }
     }
 }
@@ -47,6 +51,8 @@ final class AppModel {
 
     let store: PoolStore
     let web = WebViewCache()
+    /// Fase 2/3: native chat, approvals, turn engine. Created once; owns the gateway clients.
+    private(set) var chat: ChatModel!
 
     private var backgroundedAt: Date?
     private var checking: Set<UUID> = []
@@ -60,6 +66,7 @@ final class AppModel {
         self.web.warmLimit = store.settings.warmLimit
         self.web.onNavigationFailure = { [weak self] id, error in self?.navigationFailed(id, error) }
         if let id = activeId { store.setActive(id) }
+        self.chat = ChatModel(app: self, nodeId: store.settings.nodeId)
         syncFromStore()
     }
 
@@ -92,6 +99,12 @@ final class AppModel {
         do { try store.save() } catch {
             Log.pool.error("save failed: \(String(describing: error), privacy: .public)")
         }
+        writeWidgetSnapshot(pendingApprovals: chat?.approvals.count ?? 0)
+    }
+
+    /// Labels, colours and states for the widget and Shortcuts (never cookies or text).
+    func writeWidgetSnapshot(pendingApprovals: Int) {
+        WidgetStore.write(WidgetSnapshot(accounts: accounts, settings: settings, pendingApprovals: pendingApprovals))
     }
 
     // MARK: Presentation
@@ -166,6 +179,12 @@ final class AppModel {
         syncFromStore()
     }
 
+    /// Fase 3: lower number = preferred in Merge/priority mode.
+    func setPriority(_ id: UUID, _ priority: Int) {
+        store.modify(id: id) { $0.priority = max(0, min(priority, 9)) }
+        syncFromStore()
+    }
+
     func setEnabled(_ id: UUID, _ enabled: Bool) {
         store.modify(id: id) { $0.enabled = enabled }
         if !enabled, activeId == id, let next = store.neighbor(of: id, direction: 1) {
@@ -192,6 +211,7 @@ final class AppModel {
             }
         }
         Keychain.deleteCookieHeader(accountId: id)
+        await chat.forgetAccount(id)
         let next = store.remove(id: id)
         if activeId == id {
             activeId = next?.id ?? store.accountOnLaunch()?.id
@@ -209,6 +229,7 @@ final class AppModel {
         await HatchCookies.removeMuseCookies(in: dataStore)
         await dataStore.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
         Keychain.deleteCookieHeader(accountId: id)
+        await chat.factory.drop(id)
         store.modify(id: id) {
             $0.state = .authNeeded
             $0.sessionExpiresAt = nil
@@ -314,6 +335,67 @@ final class AppModel {
         syncFromStore()
     }
 
+    // MARK: Turns (Fase 2/3)
+
+    /// Applies what a turn learned about the accounts: state, cooldown, counters, VM id.
+    func applyOutcomes(_ outcomes: [AccountOutcome]) {
+        for o in outcomes {
+            store.modify(id: o.accountId) { a in
+                a.state = o.state
+                a.lastError = o.lastError ?? ""
+                a.cooldownUntil = o.cooldownUntil
+                a.turns += o.turnDelta
+                a.errors += o.errorDelta
+                if let vm = o.vmId, !vm.isEmpty { a.vmId = vm }
+                if o.turnDelta > 0 { a.lastUsedAt = Date() }
+            }
+            if o.state == .authNeeded { Keychain.deleteCookieHeader(accountId: o.accountId) }
+        }
+        syncFromStore()
+    }
+
+    func markAuthNeeded(_ id: UUID, reason: String) {
+        store.modify(id: id) { a in
+            a.state = .authNeeded
+            a.lastError = Redaction.redact(reason)
+            a.cooldownUntil = Date().addingTimeInterval(Cooldown.seconds(for: .auth))
+        }
+        syncFromStore()
+    }
+
+    /// Fase 3: one account from a Muara export bundle. Cookies go to the Keychain and the web data store.
+    func importAccount(_ exported: ExportAccount) async throws {
+        let records = try CookieParser.parse(exported.cookieHeader)
+        let account = try store.add(label: exported.label, colorIndex: nil, source: .muara, demo: false)
+        store.modify(id: account.id) { a in
+            a.priority = exported.priority
+            a.enabled = exported.enabled
+            a.vmId = exported.vmId ?? ""
+        }
+        try Keychain.saveCookieHeader(CookieParser.headerValue(records), accountId: account.id)
+        await HatchCookies.set(records, in: web.dataStore(for: account))
+        syncFromStore()
+        await checkSession(account.id)
+        if activeId == nil { switchTo(account.id, announce: false) }
+    }
+
+    /// Widget links (`musepool://…`) and App Intents land here.
+    func handle(_ action: WidgetSnapshot.Action) {
+        switch action {
+        case .switchTo(let id): if store.account(id: id) != nil { switchTo(id) }
+        case .next: switchNeighbor(1)
+        case .approvals: present(.approvals)
+        }
+    }
+
+    func handle(url: URL) {
+        if let action = WidgetSnapshot.action(for: url) { handle(action) }
+    }
+
+    func applyPendingAction() {
+        if let action = PendingAction.take() { handle(action) }
+    }
+
     // MARK: Lifecycle
 
     func sceneDidBecomeActive() {
@@ -322,6 +404,7 @@ final class AppModel {
             isLocked = true
         }
         backgroundedAt = nil
+        applyPendingAction()
         Task { await checkAllSessions() }
     }
 
