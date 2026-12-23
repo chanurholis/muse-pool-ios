@@ -1,0 +1,26 @@
+{
+  "name": "musepool-demo-video",
+  "private": true,
+  "version": "0.3.0",
+  "description": "Remotion source of the MusePool demo video (3D phone mock, English voice-over).",
+  "scripts": {
+    "vo": "sh scripts/make-vo.sh",
+    "studio": "remotion studio src/index.ts",
+    "frames": "remotion render src/index.ts MusePoolDemo out/frames --sequence --image-format jpeg --jpeg-quality 92 --muted --props='{\"audio\":false}'",
+    "encode": "node scripts/encode.mjs out/musepool-demo.mp4",
+    "render": "npm run frames && npm run encode",
+    "poster": "remotion still src/index.ts MusePoolDemo out/poster.png --frame 70 && ffmpeg -nostdin -loglevel error -y -i out/poster.png -q:v 3 out/poster.jpg",
+    "gif": "sh scripts/make-gif.sh"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.6.0"
+  }
+}

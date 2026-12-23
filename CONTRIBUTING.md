@@ -51,6 +51,9 @@ Two levels, depending on what you change:
 3. Run `scripts/check-core.sh` (and `scripts/check-export.sh` if you touched the export tool). Both must pass.
 4. If you changed `project.yml` or added source files, run `xcodegen generate` and, when Xcode is available, build.
 5. Update `PRD.md` §16 (status) when a phase's scope or status changes, and `README.md` when usage changes.
+   If a screen or flow shown in the demo video changes, update the matching mock in `video/src/screens/` and
+   re-render (`cd video && npm run vo && npm run render && npm run poster && npm run gif`), then copy the
+   outputs to `docs/media/`.
 6. Open a pull request with a short description of what changed and which FR ids it affects.
 
 ## Code conventions

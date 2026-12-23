@@ -1,0 +1,13 @@
+{
+  "voice": "Samantha",
+  "scenes": [
+    {"id": "intro", "file": "vo/intro.m4a", "seconds": 5.997292, "min": 7},
+    {"id": "accounts", "file": "vo/accounts.m4a", "seconds": 8.312750, "min": 7.5},
+    {"id": "switch", "file": "vo/switch.m4a", "seconds": 7.196875, "min": 7.5},
+    {"id": "handoff", "file": "vo/handoff.m4a", "seconds": 8.899875, "min": 10},
+    {"id": "merge", "file": "vo/merge.m4a", "seconds": 8.008583, "min": 9.5},
+    {"id": "approvals", "file": "vo/approvals.m4a", "seconds": 6.629042, "min": 8.5},
+    {"id": "widget", "file": "vo/widget.m4a", "seconds": 4.797333, "min": 8.5},
+    {"id": "outro", "file": "vo/outro.m4a", "seconds": 5.086354, "min": 6.5}
+  ]
+}
