@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muse (demo)</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f5f5f7; --fg: #111; --bubble: #fff; --me: #0a84ff; --muted: #6e6e73; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #000; --fg: #f2f2f7; --bubble: #1c1c1e; --muted: #98989d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; min-height: 100vh; }
+  header { padding: 14px 16px 10px; font-weight: 600; border-bottom: 1px solid rgba(128,128,128,.25); }
+  header small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  main { flex: 1; padding: 12px 12px 90px; overflow-y: auto; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 18px; margin: 6px 0; line-height: 1.35; word-wrap: break-word; }
+  .bot { background: var(--bubble); border-bottom-left-radius: 6px; }
+  .me { background: var(--me); color: #fff; margin-left: auto; border-bottom-right-radius: 6px; }
+  form { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid rgba(128,128,128,.25); }
+  input { flex: 1; font: inherit; padding: 10px 14px; border-radius: 20px; border: 1px solid rgba(128,128,128,.35); background: var(--bubble); color: var(--fg); }
+  button { font: inherit; font-weight: 600; padding: 10px 16px; border: 0; border-radius: 20px; background: var(--me); color: #fff; }
+</style>
+</head>
+<body>
+<header>Muse · akun demo<small>Halaman tiruan, tidak terhubung ke muse.ai</small></header>
+<main id="log">
+  <div class="msg bot">Halo! Ini akun demo MusePool. Tahan avatar di header untuk pindah ke akun lain, atau ketik sesuatu di sini.</div>
+</main>
+<form id="f">
+  <input id="t" placeholder="Tulis pesan…" autocomplete="off" aria-label="Pesan">
+  <button type="submit">Kirim</button>
+</form>
+<script>
+  const log = document.getElementById('log'), f = document.getElementById('f'), t = document.getElementById('t');
+  const replies = ['Siap, dicatat.', 'Dalam mode demo saya hanya menggema. Akun asli dijawab oleh Muse di muse.ai.',
+                   'Coba geser header ke kiri untuk akun berikutnya.', 'Pesanmu tetap ada di sini selama tab ini hidup.'];
+  let n = 0;
+  function add(text, cls) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); d.scrollIntoView({ block: 'end' }); }
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = t.value.trim(); if (!v) return;
+    add(v, 'me'); t.value = '';
+    setTimeout(() => add(replies[n++ % replies.length], 'bot'), 600);
+  });
+</script>
+</body>
+</html>
