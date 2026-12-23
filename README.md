@@ -16,12 +16,13 @@ The app, its documentation and the context it sends to Muse are all in English.
 
 ## Demo video
 
-[![MusePool demo video](docs/media/musepool-demo-poster.jpg)](docs/media/musepool-demo.mp4)
+[![MusePool demo video](docs/media/musepool-demo-poster.jpg)](docs/media/MusePool-demo-VO-best-quality.mp4)
 
 A 68-second walkthrough on an animated phone with an English voice-over: accounts, the switcher, mid-chat
 hand-over, Merge-mode failover, cross-account approvals, the widget and the Face ID lock.
-**Watch with narration:** [docs/media/musepool-demo.mp4](docs/media/musepool-demo.mp4) (GitHub plays it in
-the file view). Silent preview:
+**Watch with narration:** [docs/media/MusePool-demo-VO-best-quality.mp4](docs/media/MusePool-demo-VO-best-quality.mp4)
+(best-quality voice-over; GitHub plays it in the file view). The raw Remotion render with the macOS voice is
+[docs/media/musepool-demo.mp4](docs/media/musepool-demo.mp4). Silent preview:
 
 ![MusePool demo (GIF, no audio)](docs/media/musepool-demo.gif)
 
@@ -48,7 +49,7 @@ built-in "Samantha" voice via `say`).
 | `scripts/interop/` | `noise_peer.py` and `proto_check.py`: used by CoreCheck to compare the Swift implementation with muse-cli's real `noise` library and protobuf descriptors. |
 | `scripts/export-from-muara.sh` | Mac tool: exports Muara accounts into an encrypted `.mpx` bundle for import on the device. `scripts/check-export.sh` tests it with fixtures. |
 | `video/` | Remotion source of the demo video: CSS-3D phone, mock screens, scene timing driven by the narration. Outputs live in `docs/media/`. |
-| `docs/media/` | Rendered demo (`musepool-demo.mp4` with voice-over, `musepool-demo.gif` silent preview, poster). |
+| `docs/media/` | Demo video: `MusePool-demo-VO-best-quality.mp4` (final, best-quality voice-over), `musepool-demo.mp4` (raw Remotion render, macOS voice), `musepool-demo.gif` (silent preview), poster. |
 | `CONTRIBUTING.md` | How to work on the code: setup, checks, conventions, security rules. |
 
 ## Prerequisites on this Mac

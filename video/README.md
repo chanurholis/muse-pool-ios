@@ -1,6 +1,6 @@
 # MusePool demo video
 
-Remotion project that renders `docs/media/musepool-demo.mp4`: a CSS-3D phone (no WebGL, so it renders the same
+Remotion project that renders `docs/media/musepool-demo.mp4` (the README links `MusePool-demo-VO-best-quality.mp4`, the same render with a higher-quality voice-over track): a CSS-3D phone (no WebGL, so it renders the same
 in headless Chrome on any Mac) showing mock-ups of the app's screens, with captions and an English voice-over.
 
 | File | Purpose |
