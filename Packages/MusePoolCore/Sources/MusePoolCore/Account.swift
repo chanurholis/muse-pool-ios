@@ -9,12 +9,12 @@ public enum AccountState: String, Codable, CaseIterable, Sendable {
     case cooldown
     case error
 
-    /// Short user-facing label (Indonesian).
+    /// Short user-facing label.
     public var label: String {
         switch self {
-        case .new: return "Belum login"
+        case .new: return "Not logged in"
         case .online: return "Online"
-        case .authNeeded: return "Perlu login"
+        case .authNeeded: return "Login needed"
         case .offline: return "Offline"
         case .cooldown: return "Cooldown"
         case .error: return "Error"

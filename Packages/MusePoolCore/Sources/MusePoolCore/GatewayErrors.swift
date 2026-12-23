@@ -53,14 +53,14 @@ public enum GatewayError: Error, Equatable {
 extension GatewayError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .auth: return "Login muse.ai ditolak atau kedaluwarsa. Login ulang akun ini."
-        case .vmUnavailable: return "VM Muse sedang tidak tersedia. Coba lagi sebentar lagi."
-        case .gateway(let s, _): return "Gateway menolak permintaan (HTTP \(s))."
-        case .timeout: return "Gateway tidak menjawab tepat waktu."
-        case .closed: return "Koneksi ke gateway terputus."
+        case .auth: return "The muse.ai login was rejected or has expired. Log this account in again."
+        case .vmUnavailable: return "The Muse VM is unavailable right now. Try again shortly."
+        case .gateway(let s, _): return "The gateway refused the request (HTTP \(s))."
+        case .timeout: return "The gateway did not answer in time."
+        case .closed: return "The gateway connection was lost."
         case .badRequest(let m): return m
-        case .protocolError(let m): return "Protokol tidak sesuai: \(m)"
-        case .notFound: return "Percakapan tidak ditemukan di muse.ai."
+        case .protocolError(let m): return "Protocol mismatch: \(m)"
+        case .notFound: return "Conversation not found on muse.ai."
         case .internalError(let m): return m
         }
     }

@@ -104,7 +104,7 @@ public struct ChatMessage: Codable, Equatable, Identifiable, Sendable {
         let attachments = (meta["attachments"] as? [[String: Any]]) ?? []
         if text.isEmpty {
             if attachments.isEmpty { return nil }
-            text = "[\(attachments.count) lampiran]"
+            text = "[\(attachments.count) attachment\(attachments.count == 1 ? "" : "s")]"
         }
         let assistant = name == "message.assistant"
         let mid = (p["message_id"] as? String) ?? (event["message_id"] as? String)
@@ -221,7 +221,7 @@ public struct Approval: Codable, Equatable, Identifiable, Sendable {
         let display = (a["display"] as? [String: Any]) ?? [:]
         let scope = (a["scope"] as? [String: Any]) ?? [:]
         let action = Approval.preview(a["action"]) ?? Approval.preview(a["request_preview"]) ?? Approval.text(a["action_type"])
-        var title = Approval.text(display["title"]) ?? Approval.text(display["summary_title"]) ?? action ?? "Persetujuan"
+        var title = Approval.text(display["title"]) ?? Approval.text(display["summary_title"]) ?? action ?? "Approval"
         title = title.replacingOccurrences(of: "{assistant}", with: "Muse")
         let summary = Approval.text(display["summary"]) ?? Approval.preview(a["request_preview"]) ?? Approval.text(a["summary"])
         var opts: [ApprovalOption] = []

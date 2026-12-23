@@ -96,11 +96,11 @@ final class URLSessionDialer: NSObject, GatewayDialer, URLSessionWebSocketDelega
     }
 }
 
-/// Cookie header from the Keychain backup the Fase 1 session check maintains.
+/// Cookie header from the Keychain backup the Phase 1 session check maintains.
 struct KeychainCookieProvider: CookieProvider {
     func cookieHeader(for accountId: UUID) async throws -> String {
         guard let header = Keychain.readCookieHeader(accountId: accountId), !header.isEmpty else {
-            throw GatewayError.auth("Belum ada cookie login untuk akun ini.")
+            throw GatewayError.auth("This account has no login cookies yet.")
         }
         return header
     }

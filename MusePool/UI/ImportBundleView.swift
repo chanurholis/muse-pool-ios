@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import MusePoolCore
 
-/// Fase 3: import accounts exported from Muara (`scripts/export-from-muara.sh`), from a file or pasted text.
+/// Phase 3: import accounts exported from Muara (`scripts/export-from-muara.sh`), from a file or pasted text.
 struct ImportBundleView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -18,26 +18,26 @@ struct ImportBundleView: View {
         NavigationStack {
             Form {
                 if let p = preview {
-                    Section("Akun dalam bundle (\(p.accounts.count))") {
+                    Section("Accounts in the bundle (\(p.accounts.count))") {
                         ForEach(Array(p.accounts.enumerated()), id: \.offset) { i, a in
                             Toggle(isOn: Binding(get: { selected.contains(i) }, set: { on in if on { selected.insert(i) } else { selected.remove(i) } })) {
                                 VStack(alignment: .leading) {
                                     Text(a.label)
-                                    Text("prioritas \(a.priority)\(a.enabled ? "" : " · nonaktif di Muara")").font(.caption).foregroundStyle(.secondary)
+                                    Text("priority \(a.priority)\(a.enabled ? "" : " · disabled in Muara")").font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                             .disabled(model.accounts.contains { $0.label.caseInsensitiveCompare(a.label) == .orderedSame })
                         }
                     }
                     Section {
-                        Button(importing ? "Mengimpor…" : "Impor \(selected.count) akun") { Task { await doImport(p) } }
+                        Button(importing ? "Importing…" : "Import \(selected.count) account\(selected.count == 1 ? "" : "s")") { Task { await doImport(p) } }
                             .disabled(selected.isEmpty || importing)
                     } footer: {
-                        Text("Akun dengan nama yang sudah ada dilewati. Cookie disimpan di Keychain perangkat ini saja, lalu sesi diperiksa.")
+                        Text("Accounts whose label already exists are skipped. Cookies go into this device's Keychain only, then the session is checked.")
                     }
                 } else {
                     Section {
-                        Button("Pilih file .mpx…", systemImage: "doc") { picking = true }
+                        Button("Choose .mpx file…", systemImage: "doc") { picking = true }
                         TextEditor(text: $text)
                             .font(.system(.footnote, design: .monospaced))
                             .frame(minHeight: 100)
@@ -46,13 +46,13 @@ struct ImportBundleView: View {
                     } header: {
                         Text("Bundle")
                     } footer: {
-                        Text("Di Mac: scripts/export-from-muara.sh --out musepool-export.mpx, lalu kirim filenya ke iPhone (AirDrop) atau tempel isinya di sini.")
+                        Text("On the Mac: scripts/export-from-muara.sh --out musepool-export.mpx, then send the file to this device (AirDrop) or paste its contents here.")
                     }
-                    Section("Kata sandi bundle") {
-                        SecureField("Kata sandi", text: $passphrase)
+                    Section("Bundle passphrase") {
+                        SecureField("Passphrase", text: $passphrase)
                     }
                     Section {
-                        Button("Buka bundle") { open() }
+                        Button("Open bundle") { open() }
                             .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || passphrase.isEmpty)
                     }
                 }
@@ -60,9 +60,9 @@ struct ImportBundleView: View {
                     Section { Text(e).foregroundStyle(.red).font(.footnote) }
                 }
             }
-            .navigationTitle("Impor dari Muara")
+            .navigationTitle("Import from Muara")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Tutup") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Close") { dismiss() } } }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.data, .plainText], allowsMultipleSelection: false) { result in
                 if case .success(let urls) = result, let url = urls.first {
                     let ok = url.startAccessingSecurityScopedResource()
@@ -70,7 +70,7 @@ struct ImportBundleView: View {
                     if let d = try? Data(contentsOf: url), d.count <= ExportBundle.maxBytes {
                         text = String(decoding: d, as: UTF8.self)
                     } else {
-                        error = "File tidak bisa dibaca."
+                        error = "The file could not be read."
                     }
                 }
             }
@@ -106,7 +106,7 @@ struct ImportBundleView: View {
             }
         }
         if added > 0 {
-            model.toast = Toast(text: "\(added) akun diimpor", colorIndex: nil)
+            model.toast = Toast(text: "\(added) account\(added == 1 ? "" : "s") imported", colorIndex: nil)
             dismiss()
         }
     }

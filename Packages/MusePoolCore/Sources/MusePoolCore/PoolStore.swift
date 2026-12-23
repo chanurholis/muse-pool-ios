@@ -21,10 +21,10 @@ public enum PoolError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .limitReached(let n): return "Batas \(n) akun sudah tercapai."
-        case .emptyLabel: return "Label akun tidak boleh kosong."
-        case .duplicateLabel(let l): return "Sudah ada akun berlabel \"\(l)\"."
-        case .notFound: return "Akun tidak ditemukan."
+        case .limitReached(let n): return "The limit of \(n) accounts has been reached."
+        case .emptyLabel: return "The account label cannot be empty."
+        case .duplicateLabel(let l): return "An account labelled \"\(l)\" already exists."
+        case .notFound: return "Account not found."
         }
     }
 }

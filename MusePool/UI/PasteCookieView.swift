@@ -23,30 +23,30 @@ struct PasteCookieView: View {
                     Button {
                         if let s = UIPasteboard.general.string { text = s }
                     } label: {
-                        Label("Tempel dari papan klip", systemImage: "doc.on.clipboard")
+                        Label("Paste from clipboard", systemImage: "doc.on.clipboard")
                     }
                 } header: {
-                    Text("Cookie untuk \(account.label)")
+                    Text("Cookies for \(account.label)")
                 } footer: {
-                    Text("Format yang diterima: baris \"a=b; c=d\", objek JSON, atau jar Netscape (ekspor muse-cli / Muara). Cookie hatch_sess wajib ada. Nilainya hanya disimpan di data akun ini dan Keychain perangkat.")
+                    Text("Accepted formats: an \"a=b; c=d\" line, a JSON object, or a Netscape jar (muse-cli / Muara export). The hatch_sess cookie is required. Values are stored only in this account's data and the device Keychain.")
                 }
                 Section {
                     Button {
                         Task { await submit() }
                     } label: {
-                        if working { ProgressView() } else { Text("Pasang cookie") }
+                        if working { ProgressView() } else { Text("Apply cookies") }
                     }
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || working)
                 }
             }
-            .navigationTitle("Tempel cookie")
+            .navigationTitle("Paste cookies")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Batal") { dismiss() }
+                    Button("Cancel") { dismiss() }
                 }
             }
-            .alert("Cookie tidak bisa dipakai",
+            .alert("Cookies cannot be used",
                    isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {

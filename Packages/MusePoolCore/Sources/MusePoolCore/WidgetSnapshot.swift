@@ -47,7 +47,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
 
     public var active: Row? { rows.first { $0.isActive } }
 
-    /// The account after the active one, wrapping (what the widget's "berikutnya" link targets).
+    /// The account after the active one, wrapping (what the widget's "next" link targets).
     public var next: Row? {
         guard rows.count > 1 else { return nil }
         guard let i = rows.firstIndex(where: { $0.isActive }) else { return rows.first }

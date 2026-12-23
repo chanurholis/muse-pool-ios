@@ -71,7 +71,7 @@ public actor TurnEngine {
                                      activeId: settings.activeAccountId, roundRobin: roundRobin, now: now())
         if settings.mode == .merge && settings.strategy == .roundRobin { roundRobin += 1 }
         guard !order.isEmpty else {
-            await emit(.failed(nil, "Tidak ada akun yang tersedia. Periksa login atau tunggu cooldown."))
+            await emit(.failed(nil, "No account is available. Check the logins or wait for the cooldown to end."))
             return Result(thread: thread, outcomes: [], events: events, usedAccountId: nil)
         }
 
@@ -85,7 +85,7 @@ public actor TurnEngine {
             if let prev = previous, let reason = previousReason {
                 await emit(.failover(from: prev, to: accountId, reason: reason))
                 thread.append(ChatMessage(seq: 0, messageId: "note-\(UUID().uuidString.lowercased())", role: "system",
-                                          text: "Dialihkan dari \(labels[prev] ?? "akun lain"): \(reason).",
+                                          text: "Redirected from \(labels[prev] ?? "another account"): \(reason).",
                                           atMs: Int64(now().timeIntervalSince1970 * 1000), kind: "note"), now: now())
             }
             let backend = await factory.backend(for: account)
@@ -200,7 +200,7 @@ public actor TurnEngine {
             }
             await emit(.idle(accountId, replied: replied))
             outcomes.append(AccountOutcome(accountId: accountId, state: .online,
-                                           lastError: replied ? nil : (lastError ?? (replied ? nil : "Tidak ada balasan dalam \(Int(config.firstReplyWait / 60)) menit")),
+                                           lastError: replied ? nil : (lastError ?? (replied ? nil : "No reply within \(Int(config.firstReplyWait / 60)) minutes")),
                                            cooldownUntil: nil, turnDelta: 1, errorDelta: replied ? 0 : 1,
                                            vmId: identity.vmId))
             return Result(thread: thread, outcomes: outcomes, events: events, usedAccountId: accountId)

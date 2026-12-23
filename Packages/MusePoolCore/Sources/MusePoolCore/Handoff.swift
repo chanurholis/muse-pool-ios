@@ -26,7 +26,7 @@ public enum Handoff {
         for line in prior.reversed() {
             let body = truncate(line.text.trimmingCharacters(in: .whitespacesAndNewlines), perMessageLimit)
             guard !body.isEmpty else { continue }
-            let speaker = line.role == "assistant" ? "Muse (\(line.accountLabel))" : "Pengguna"
+            let speaker = line.role == "assistant" ? "Muse (\(line.accountLabel))" : "User"
             let rendered = "\(speaker): \(body)"
             if total + rendered.count > totalLimit { break }
             total += rendered.count
@@ -35,9 +35,9 @@ public enum Handoff {
         guard !lines.isEmpty else { return text }
         lines.reverse()
         return """
-        [Konteks dari \(appName): bagian percakapan ini sebelumnya dijawab akun muse.ai lain. Lanjutkan dengan transkrip ini.]
+        [Context from \(appName): this part of the conversation was previously answered by another muse.ai account. Continue from this transcript.]
         \(lines.joined(separator: "\n"))
-        [Akhir konteks]
+        [End of context]
 
         \(text)
         """

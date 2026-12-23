@@ -20,17 +20,17 @@ struct LoginView: View {
                 LoginWebView(account: account, dataStore: model.web.dataStore(for: account), reloadToken: reloadToken)
                 HStack(spacing: 8) {
                     Image(systemName: "lock.shield")
-                    Text("Login lewat alur resmi muse.ai. Setelah berhasil, layar ini menutup sendiri.")
+                    Text("Log in through the official muse.ai flow. This screen closes itself once you are signed in.")
                         .font(.footnote)
                 }
                 .foregroundStyle(.secondary)
                 .padding(10)
             }
-            .navigationTitle("Login \(account.label)")
+            .navigationTitle("Log in: \(account.label)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Tutup") { dismiss() }
+                    Button("Close") { dismiss() }
                 }
                 ToolbarItemGroup(placement: .primaryAction) {
                     Button {
@@ -38,11 +38,11 @@ struct LoginView: View {
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
-                    .accessibilityLabel("Muat ulang")
+                    .accessibilityLabel("Reload")
                     Button {
                         Task { await check() }
                     } label: {
-                        if checking { ProgressView() } else { Text("Periksa") }
+                        if checking { ProgressView() } else { Text("Check") }
                     }
                 }
             }

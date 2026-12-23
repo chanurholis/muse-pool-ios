@@ -1,7 +1,7 @@
 import Foundation
 import MusePoolCore
 
-/// Fase 2 + 3 checks: Noise, protobuf, routes, auth chain, gateway session, client, models, handoff,
+/// Phase 2 + 3 checks: Noise, protobuf, routes, auth chain, gateway session, client, models, handoff,
 /// router/cooldown, thread store, turn engine. Interop with muse-cli's Python libs when available.
 func runPhase2Checks() {
     let env = ProcessInfo.processInfo.environment
@@ -53,9 +53,9 @@ func runPhase2Checks() {
         var ti = try ini.split()
         var tr = try res.split()
         check(ti.handshakeHash == tr.handshakeHash, "handshake hashes agree")
-        let c = try ti.encrypt(Data("halo".utf8))
+        let c = try ti.encrypt(Data("hello".utf8))
         let d1 = try tr.decrypt(c)
-        check(d1 == Data("halo".utf8), "transport encrypt/decrypt initiator->responder")
+        check(d1 == Data("hello".utf8), "transport encrypt/decrypt initiator->responder")
         let c2 = try tr.encrypt(Data("balas".utf8))
         let d2 = try ti.decrypt(c2)
         check(d2 == Data("balas".utf8), "transport encrypt/decrypt responder->initiator")
@@ -80,9 +80,9 @@ func runPhase2Checks() {
             var t = try ini.split()
             let pyHash = peer.read()
             check(pyHash == t.handshakeHash, "interop: handshake hash matches python noise (swift initiator)")
-            peer.write(try t.encrypt(Data("dari swift".utf8)))
+            peer.write(try t.encrypt(Data("from swift".utf8)))
             let echo = peer.read().map { try? t.decrypt($0) } ?? nil
-            check(echo == Data("echo:dari swift".utf8), "interop: python decrypts swift transport message and swift decrypts the echo")
+            check(echo == Data("echo:from swift".utf8), "interop: python decrypts swift transport message and swift decrypts the echo")
             peer.write(try t.encrypt(Data("kedua".utf8)))
             let echo2 = peer.read().map { try? t.decrypt($0) } ?? nil
             check(echo2 == Data("echo:kedua".utf8), "interop: nonce counters stay in step")
@@ -231,7 +231,7 @@ func runPhase2Checks() {
         do {
             let session = try await GatewaySession.handshake(vmId: "vm", socket: client)
             let ident = try await session.callJSON(route: routes.route("identity"))
-            check(((ident as? [String: Any])?["display_name"] as? String) == "Pengguna Palsu", "callJSON unwraps result")
+            check(((ident as? [String: Any])?["display_name"] as? String) == "Fake User", "callJSON unwraps result")
             let seen = await gw.seen
             check(seen.first?.request.verb == "GET" && seen.first?.request.path == "/identity" && seen.first?.service == .daemon, "request reached gateway as GET /identity")
             check(seen.first?.request.headers.first?.key == "x-request-id" && seen.first?.request.headers.count == 1, "GET without body has only x-request-id")
@@ -285,33 +285,33 @@ func runPhase2Checks() {
                                        http: http, dialer: dialer, sleeper: FastSleeper())
         do {
             let ident = try await client.connect()
-            check(ident.vmId == "vm9" && ident.displayName == "Pengguna Palsu", "client connect returns identity")
+            check(ident.vmId == "vm9" && ident.displayName == "Fake User", "client connect returns identity")
             check(dialer.urls.count == 3 && dialer.urls[0].host == "hatch.metaaivm.com", "503/502 retried then connected")
             check(http.seenRequests.contains { $0.url!.path == "/api/hatch/vm/wake" }, "VM woken once on retry")
             check(http.seenRequests.filter { $0.url!.path == "/api/hatch/vm/wake" }.count == 1, "wake called exactly once")
             let sessions = try await client.listSessions(includeArchived: false)
-            check(sessions.count == 1 && sessions[0].sessionId == nil && sessions[0].title == "Topik hari ini", "listSessions maps main chat")
-            let sid = try await client.startSession(title: "MusePool · Tes")
+            check(sessions.count == 1 && sessions[0].sessionId == nil && sessions[0].title == "Today's topic", "listSessions maps main chat")
+            let sid = try await client.startSession(title: "MusePool · Test")
             check(sid == "s1", "startSession returns id")
             let gw = dialer.lastGateway!
             let renamed = await gw.sessions.last?["title"] as? String
-            check(renamed == "MusePool · Tes", "startSession renames the new chat")
-            try await client.send(sessionId: sid, text: "halo")
+            check(renamed == "MusePool · Test", "startSession renames the new chat")
+            try await client.send(sessionId: sid, text: "hello")
             // chat.stream is fire-and-forget; the next unary call is processed after it by the single gateway loop.
             _ = try await client.history(sessionId: sid, limit: 1, beforeSeq: nil)
             let seenAll = await gw.seen
             let sent = seenAll.first { $0.request.path == "/chat/stream" } ?? seenAll.last!
             check(sent.request.path == "/chat/stream", "send uses chat.stream")
             let body = (try? JSONSerialization.jsonObject(with: sent.request.body)) as? [String: Any] ?? [:]
-            check((body["node_id"] as? String) == "node1" && (body["session_id"] as? String) == "s1" && ((body["items"] as? [[String: Any]])?.first?["text"] as? String) == "halo", "chat.stream body shape")
+            check((body["node_id"] as? String) == "node1" && (body["session_id"] as? String) == "s1" && ((body["items"] as? [[String: Any]])?.first?["text"] as? String) == "hello", "chat.stream body shape")
             let hist = try await client.history(sessionId: sid, limit: 20, beforeSeq: nil)
-            check(hist.count == 2 && hist[0].role == "user" && hist[1].role == "assistant" && hist[1].text == "Halo dari VM palsu" && hist[1].final, "history maps events (isolates stripped)")
+            check(hist.count == 2 && hist[0].role == "user" && hist[1].role == "assistant" && hist[1].text == "Hello from the fake VM" && hist[1].final, "history maps events (isolates stripped)")
             check(hist[1].isReply(after: hist[0].seq), "assistant reply counts as reply after baseline")
             await gw.setApprovals([["approval_id": "ap1", "status": "pending", "requested_at_ms": 5, "message_revision": 2,
-                                    "display": ["title": "{assistant} ingin kirim email", "summary": "ke budi@contoh.id"],
-                                    "decision_options": ["allow_once", ["kind": "allow_always", "label_text": "Selalu", "scope": "domain"], "deny"]]])
+                                    "display": ["title": "{assistant} wants to send an email", "summary": "to budi@example.com"],
+                                    "decision_options": ["allow_once", ["kind": "allow_always", "label_text": "Always", "scope": "domain"], "deny"]]])
             let aps = try await client.approvals()
-            check(aps.count == 1 && aps[0].title == "Muse ingin kirim email" && aps[0].options.count == 3 && aps[0].accountId == acc, "approvals normalised and tagged with account")
+            check(aps.count == 1 && aps[0].title == "Muse wants to send an email" && aps[0].options.count == 3 && aps[0].accountId == acc, "approvals normalised and tagged with account")
             try await client.decide(aps[0], option: aps[0].options[1])
             let decided = await gw.decided
             check(decided.count == 1 && decided[0].0 == "ap1" && (decided[0].1["decision"] as? String) == "allow_always" && (decided[0].1["allow_always_scope"] as? String) == "domain" && (decided[0].1["expected_message_revision"] as? NSNumber)?.intValue == 2, "decide body like the bridge")
@@ -346,32 +346,32 @@ func runPhase2Checks() {
     }
 
     // MARK: ChatMessage / ChatSession / Approval parsing
-    let draft = ChatMessage(event: ["event_name": "message.assistant", "seq": 9, "payload": ["display_text": "sedang menulis", "message_id": "m9"]])
+    let draft = ChatMessage(event: ["event_name": "message.assistant", "seq": 9, "payload": ["display_text": "still writing", "message_id": "m9"]])
     check(draft != nil && draft!.final == false && draft!.role == "assistant", "assistant without status is a draft")
     let push = ChatMessage(event: ["event_name": "message.assistant", "seq": 10, "payload": ["content": "proaktif", "message_id": "m10", "status": "completed", "reply_to_message_id": "m10"]])
     check(push?.push == true && push?.isReply(after: 0) == false, "self-referencing assistant message is a push, not a reply")
     check(ChatMessage(event: ["event_name": "delta.presentation", "seq": 1]) == nil, "presentation events skipped")
     check(ChatMessage(event: ["event_name": "message.user", "seq": 2, "payload": ["display_text": "  [[hatch_widget:abc]]  "]]) == nil, "widget-only text dropped")
     let withFile = ChatMessage(event: ["event_name": "message.user", "seq": 3, "payload": ["display_text": "", "metadata": ["attachments": [["path": "a.png"]]]]])
-    check(withFile?.text == "[1 lampiran]", "attachment-only message gets a placeholder")
+    check(withFile?.text == "[1 attachment]", "attachment-only message gets a placeholder")
     let sess = [ChatSession(raw: ["session_id": "b", "is_thread": true, "title": "B", "updated_at_ms": 2])!,
                 ChatSession(raw: ["session_id": "p", "is_thread": true, "title": "P", "pinned": true, "updated_at_ms": 1])!,
                 ChatSession(raw: ["session_id": "main", "is_primary": true, "updated_at_ms": 0])!,
                 ChatSession(raw: ["session_id": "n", "is_thread": true, "title": "N", "updated_at_ms": 9])!]
     check(ChatSession.sorted(sess).map { $0.id } == ["main", "p", "n", "b"], "sessions sort: main, pinned, newest")
     let aps = Approval.normalize(["pending_approvals": [
-        ["approval_id": "x", "requested_at_ms": 1, "display": ["title": "lama"]],
-        ["approval_id": "x", "requested_at_ms": 5, "display": ["title": "baru"], "decision_options": [["kind": "deny"]]],
-        ["approval_id": "e", "expires_at_ms": 10, "display": ["title": "kedaluwarsa"]],
-        ["approval_id": "d", "status": "decided", "display": ["title": "sudah"]]]], nowMs: 100)
-    check(aps.count == 1 && aps[0].title == "baru" && aps[0].options == [ApprovalOption(kind: "deny", label: "deny")], "approvals: newest wins, expired and decided dropped")
+        ["approval_id": "x", "requested_at_ms": 1, "display": ["title": "old"]],
+        ["approval_id": "x", "requested_at_ms": 5, "display": ["title": "new"], "decision_options": [["kind": "deny"]]],
+        ["approval_id": "e", "expires_at_ms": 10, "display": ["title": "expired"]],
+        ["approval_id": "d", "status": "decided", "display": ["title": "done"]]]], nowMs: 100)
+    check(aps.count == 1 && aps[0].title == "new" && aps[0].options == [ApprovalOption(kind: "deny", label: "deny")], "approvals: newest wins, expired and decided dropped")
     check(Approval.normalize(["pending": [["approval_id": "q"]]], nowMs: 0).first?.options.map { $0.kind } == ["allow_once", "deny"], "default options when none given")
 
     // MARK: Handoff
-    check(Handoff.compose(prior: [], text: "halo") == "halo", "handoff: no prior -> plain text")
-    let prior = [HandoffLine(role: "user", accountLabel: "A", text: "Pertanyaan 1"), HandoffLine(role: "assistant", accountLabel: "Akun A", text: "Jawaban 1")]
-    let h = Handoff.compose(prior: prior, text: "Lanjut dong")
-    check(h.hasPrefix("[Konteks dari MusePool: bagian percakapan ini sebelumnya dijawab akun muse.ai lain. Lanjutkan dengan transkrip ini.]\nPengguna: Pertanyaan 1\nMuse (Akun A): Jawaban 1\n[Akhir konteks]\n\nLanjut dong"), "handoff format matches Muara")
+    check(Handoff.compose(prior: [], text: "hello") == "hello", "handoff: no prior -> plain text")
+    let prior = [HandoffLine(role: "user", accountLabel: "A", text: "Question 1"), HandoffLine(role: "assistant", accountLabel: "Account A", text: "Answer 1")]
+    let h = Handoff.compose(prior: prior, text: "Go on")
+    check(h.hasPrefix("[Context from MusePool: this part of the conversation was previously answered by another muse.ai account. Continue from this transcript.]\nUser: Question 1\nMuse (Account A): Answer 1\n[End of context]\n\nGo on"), "handoff format matches Muara's structure")
     let long = String(repeating: "x", count: 2000)
     let h2 = Handoff.compose(prior: [HandoffLine(role: "assistant", accountLabel: "A", text: long)], text: "t")
     check(h2.contains("x…") && !h2.contains(String(repeating: "x", count: 1500)), "handoff: each message cut to 1500 chars")
@@ -404,7 +404,7 @@ func runPhase2Checks() {
     let store = ThreadStore()
     let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("musepool-threads-\(UUID().uuidString)/threads.json")
     store.load(from: tmp)
-    var t = store.create(title: "Rencana liburan", now: now)
+    var t = store.create(title: "Holiday plan", now: now)
     t.append(ChatMessage(seq: 0, role: "user", text: "Q1", accountId: a1.id), now: now)
     t.markSynced(a1.id)
     t.append(ChatMessage(seq: 5, role: "assistant", text: "R1", accountId: a1.id, accountLabel: "A1"), now: now)
@@ -422,7 +422,7 @@ func runPhase2Checks() {
     check(store2.threads.count == 1 && store2.threads[0].sessions[a1.id] == "s-a1" && store2.threads[0].messages.count == 2 && store2.threads[0].synced[a1.id] == 2, "thread store round trip")
     store2.forgetAccount(a1.id)
     check(store2.threads[0].sessions.isEmpty && store2.threads[0].lastAccountId == nil && store2.threads[0].messages.count == 2, "forgetAccount drops mappings, keeps transcript")
-    check(ThreadStore.remoteTitle("  Liburan ") == "MusePool · Liburan" && ThreadStore.remoteTitle("") == "MusePool · Percakapan", "remote title")
+    check(ThreadStore.remoteTitle("  Holiday ") == "MusePool · Holiday" && ThreadStore.remoteTitle("") == "MusePool · Conversation", "remote title")
 
     // MARK: TurnEngine with demo backends
     runAsync {
@@ -438,10 +438,10 @@ func runPhase2Checks() {
         settings.mode = .switchMode
         settings.activeAccountId = a1.id
         let accounts = [a1, a2]
-        var thread = PoolThread(title: "Tes", now: now)
+        var thread = PoolThread(title: "Test", now: now)
 
         // 1. Switch mode, first turn
-        var r = await engine.run(text: "Halo", thread: thread, accounts: accounts, settings: settings)
+        var r = await engine.run(text: "Hello", thread: thread, accounts: accounts, settings: settings)
         check(r.usedAccountId == a1.id, "switch: active account answers")
         check(r.thread.messages.count == 2 && r.thread.messages[0].role == "user" && r.thread.messages[1].role == "assistant" && r.thread.messages[1].accountId == a1.id, "switch: user + reply stored with account")
         check(r.thread.sessions[a1.id] == "demo-session-1" && r.thread.lastAccountId == a1.id, "switch: session created and mapped")
@@ -451,33 +451,33 @@ func runPhase2Checks() {
 
         // 2. Switch to A2 -> handoff
         settings.activeAccountId = a2.id
-        r = await engine.run(text: "Lanjut", thread: thread, accounts: accounts, settings: settings)
+        r = await engine.run(text: "Continue", thread: thread, accounts: accounts, settings: settings)
         check(r.usedAccountId == a2.id, "switch: new active account used")
         check(r.events.contains(.handoff(to: a2.id, lines: 2)), "handoff emitted with 2 prior lines")
         let sentToA2 = await factory.demo(a2.id).sent
-        check(sentToA2.count == 1 && sentToA2[0].text.hasPrefix("[Konteks dari MusePool") && sentToA2[0].text.hasSuffix("Lanjut") && sentToA2[0].text.contains("Muse (A1):"), "A2 received the transcript hand-over")
-        check(r.thread.messages.last?.text.contains("menerima konteks") == true && r.thread.messages.last?.accountId == a2.id, "A2's reply stored")
+        check(sentToA2.count == 1 && sentToA2[0].text.hasPrefix("[Context from MusePool") && sentToA2[0].text.hasSuffix("Continue") && sentToA2[0].text.contains("Muse (A1):"), "A2 received the transcript hand-over")
+        check(r.thread.messages.last?.text.contains("received context") == true && r.thread.messages.last?.accountId == a2.id, "A2's reply stored")
         check(r.thread.sessions.count == 2 && r.thread.synced[a2.id] == r.thread.messages.count, "A2 mapped and synced")
         thread = r.thread
 
         // 3. Back to A1: only lines since A1 last saw the thread are handed over
         settings.activeAccountId = a1.id
-        r = await engine.run(text: "Kembali", thread: thread, accounts: accounts, settings: settings)
+        r = await engine.run(text: "Back", thread: thread, accounts: accounts, settings: settings)
         check(r.events.contains(.handoff(to: a1.id, lines: 2)), "handoff back to A1 only carries the A2 exchange")
         let sentToA1 = await factory.demo(a1.id).sent
-        check(sentToA1.count == 2 && sentToA1[1].text.contains("Muse (A2):") && !sentToA1[1].text.contains("Halo"), "A1 hand-over excludes what it already knows")
+        check(sentToA1.count == 2 && sentToA1[1].text.contains("Muse (A2):") && !sentToA1[1].text.contains("Hello"), "A1 hand-over excludes what it already knows")
         thread = r.thread
 
         // 4. Merge mode failover: A2 (priority 1) fails to connect -> A1 answers, A2 cooldown
         settings.mode = .merge
         settings.strategy = .priority
         await factory.demo(a2.id).failNext("connect", with: .gateway(status: 503, message: "down"))
-        r = await engine.run(text: "Siapa?", thread: thread, accounts: accounts, settings: settings)
+        r = await engine.run(text: "Who?", thread: thread, accounts: accounts, settings: settings)
         check(r.usedAccountId == a1.id, "merge: failover to the next account")
-        check(r.events.contains(.failover(from: a2.id, to: a1.id, reason: "gateway bermasalah (503)")), "failover event with reason")
+        check(r.events.contains(.failover(from: a2.id, to: a1.id, reason: "gateway error (503)")), "failover event with reason")
         let cd = r.outcomes.first { $0.accountId == a2.id }
         check(cd?.state == .cooldown && cd?.cooldownUntil != nil && cd?.errorDelta == 1, "failed account gets a 30 s cooldown")
-        check(r.thread.messages.contains { $0.kind == "note" && $0.text.contains("Dialihkan dari A2") }, "failover note added to transcript")
+        check(r.thread.messages.contains { $0.kind == "note" && $0.text.contains("Redirected from A2") }, "failover note added to transcript")
         thread = r.thread
 
         // 5. Send failure -> no failover (message may have gone out)
@@ -485,7 +485,7 @@ func runPhase2Checks() {
         settings.mode = .switchMode
         settings.activeAccountId = a1.id
         let before = await factory.demo(a2.id).sent.count
-        r = await engine.run(text: "Hilang?", thread: thread, accounts: accounts, settings: settings)
+        r = await engine.run(text: "Lost?", thread: thread, accounts: accounts, settings: settings)
         check(r.usedAccountId == nil && r.events.contains { if case .failed(let id, _) = $0 { return id == a1.id }; return false }, "send failure reports failed")
         let afterCount = await factory.demo(a2.id).sent.count
         check(afterCount == before, "no failover after a send attempt in switch mode")
@@ -500,14 +500,14 @@ func runPhase2Checks() {
         // 7. Not-found session -> recreated
         var ghost = thread
         ghost.sessions[a1.id] = "ghost-session"
-        r = await engine.run(text: "ulang", thread: ghost, accounts: accounts, settings: settings)
+        r = await engine.run(text: "again", thread: ghost, accounts: accounts, settings: settings)
         check(r.usedAccountId == a1.id && r.thread.sessions[a1.id] != "ghost-session", "missing remote session is recreated")
 
         // 8. Nothing available
         var empty = settings
         empty.activeAccountId = a4.id
         r = await engine.run(text: "x", thread: thread, accounts: pool, settings: empty, now: { now })
-        check(r.usedAccountId == nil && r.events == [.failed(nil, "Tidak ada akun yang tersedia. Periksa login atau tunggu cooldown.")], "no available account -> failed")
+        check(r.usedAccountId == nil && r.events == [.failed(nil, "No account is available. Check the logins or wait for the cooldown to end.")], "no available account -> failed")
 
         // 9. Round robin advances between turns
         settings.mode = .merge
@@ -518,28 +518,28 @@ func runPhase2Checks() {
     }
 
     // MARK: Export bundle
-    let payload = ExportPayload(accounts: [ExportAccount(label: "Utama", priority: 1, vmId: "vm1", cookieHeader: "hatch_sess=abc; datr=d"),
-                                           ExportAccount(label: "Cadangan", enabled: false, cookieHeader: "hatch_sess=zzz")], source: "muara", createdAt: now)
+    let payload = ExportPayload(accounts: [ExportAccount(label: "Primary", priority: 1, vmId: "vm1", cookieHeader: "hatch_sess=abc; datr=d"),
+                                           ExportAccount(label: "Backup", enabled: false, cookieHeader: "hatch_sess=zzz")], source: "muara", createdAt: now)
     do {
-        let sealed = try ExportBundle.seal(payload, passphrase: "kata-sandi-kuat", iterations: 1000)
+        let sealed = try ExportBundle.seal(payload, passphrase: "strong-passphrase", iterations: 1000)
         check(sealed.prefix(4) == Data("MPX1".utf8) && sealed.count > 60, "export: magic + salt + nonce + ciphertext")
         check(!String(decoding: sealed, as: UTF8.self).contains("hatch_sess"), "export: cookies not visible in the sealed bytes")
-        let opened = try ExportBundle.open(sealed, passphrase: "kata-sandi-kuat", iterations: 1000)
+        let opened = try ExportBundle.open(sealed, passphrase: "strong-passphrase", iterations: 1000)
         check(opened == payload, "export: round trip")
         let text = ExportBundle.encodeText(sealed)
-        let reopened = try ExportBundle.open(ExportBundle.decodeText(text + "\n"), passphrase: "kata-sandi-kuat", iterations: 1000)
+        let reopened = try ExportBundle.open(ExportBundle.decodeText(text + "\n"), passphrase: "strong-passphrase", iterations: 1000)
         check(reopened == payload, "export: base64 text round trip")
-        do { _ = try ExportBundle.open(sealed, passphrase: "kata-sandi-salah", iterations: 1000); check(false, "wrong passphrase should fail") }
+        do { _ = try ExportBundle.open(sealed, passphrase: "wrong-passphrase", iterations: 1000); check(false, "wrong passphrase should fail") }
         catch { check(error as? ExportError == .badPassphrase, "export: wrong passphrase -> badPassphrase") }
         var tampered = Data(sealed)
         tampered[tampered.count - 1] ^= 1
-        do { _ = try ExportBundle.open(tampered, passphrase: "kata-sandi-kuat", iterations: 1000); check(false, "tampered should fail") }
+        do { _ = try ExportBundle.open(tampered, passphrase: "strong-passphrase", iterations: 1000); check(false, "tampered should fail") }
         catch { check(error as? ExportError == .badPassphrase, "export: tampered -> badPassphrase") }
-        do { _ = try ExportBundle.open(Data("bukan".utf8), passphrase: "kata-sandi-kuat"); check(false, "garbage should fail") }
+        do { _ = try ExportBundle.open(Data("garbage".utf8), passphrase: "strong-passphrase"); check(false, "garbage should fail") }
         catch { check(error as? ExportError == .badFormat, "export: garbage -> badFormat") }
-        do { _ = try ExportBundle.seal(payload, passphrase: "pendek"); check(false, "weak passphrase should fail") }
+        do { _ = try ExportBundle.seal(payload, passphrase: "short"); check(false, "weak passphrase should fail") }
         catch { check(error as? ExportError == .weakPassphrase, "export: short passphrase rejected") }
-        let s1 = try ExportBundle.seal(payload, passphrase: "kata-sandi-kuat", iterations: 1000)
+        let s1 = try ExportBundle.seal(payload, passphrase: "strong-passphrase", iterations: 1000)
         check(s1 != sealed, "export: fresh salt/nonce each time")
     } catch { check(false, "export threw \(error)") }
 
@@ -573,8 +573,8 @@ func runPhase2Checks() {
         let engine = TurnEngine(factory: factory, config: cfg)
         var settings = PoolSettings()
         settings.activeAccountId = a1.id
-        let r = await engine.run(text: "Halo VM", thread: PoolThread(title: "E2E", now: now), accounts: [a1], settings: settings)
-        check(r.usedAccountId == a1.id && r.thread.messages.last?.text == "Halo dari VM palsu", "end to end: Noise + protobuf + routes + turn engine")
+        let r = await engine.run(text: "Hello VM", thread: PoolThread(title: "E2E", now: now), accounts: [a1], settings: settings)
+        check(r.usedAccountId == a1.id && r.thread.messages.last?.text == "Hello from the fake VM", "end to end: Noise + protobuf + routes + turn engine")
         check(r.thread.sessions[a1.id] == "s1", "end to end: thread created on the fake VM")
         let gw = dialer.lastGateway!
         let paths = await gw.seen.map { String($0.request.path.split(separator: "?").first!) }

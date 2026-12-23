@@ -19,34 +19,34 @@ struct SwitcherSheet: View {
                             SwitcherRow(account: account, isActive: isActive)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Akun \(account.label), \(account.displayState().label)\(isActive ? ", aktif" : "")")
-                        .accessibilityHint("Ketuk dua kali untuk pindah")
+                        .accessibilityLabel("Account \(account.label), \(account.displayState().label)\(isActive ? ", active" : "")")
+                        .accessibilityHint("Double-tap to switch")
                     }
                 } footer: {
                     let hidden = model.accounts.count - model.switchable.count
                     if hidden > 0 {
-                        Text("\(hidden) akun nonaktif tidak ditampilkan. Aktifkan lagi lewat Kelola akun.")
+                        Text("\(hidden) disabled account\(hidden == 1 ? "" : "s") hidden. Re-enable them under Manage accounts.")
                     }
                 }
                 Section {
                     Button {
                         model.present(.add)
                     } label: {
-                        Label("Tambah akun…", systemImage: "plus.circle")
+                        Label("Add account…", systemImage: "plus.circle")
                     }
                     .disabled(model.accounts.count >= PoolStore.maxAccounts)
                     NavigationLink {
                         AccountsView()
                     } label: {
-                        Label("Kelola akun", systemImage: "slider.horizontal.3")
+                        Label("Manage accounts", systemImage: "slider.horizontal.3")
                     }
                 }
             }
-            .navigationTitle("Pindah akun")
+            .navigationTitle("Switch account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Tutup") { dismiss() }
+                    Button("Close") { dismiss() }
                 }
             }
         }
@@ -79,7 +79,7 @@ struct SwitcherRow: View {
 
     private var detailText: String? {
         if account.displayState() == .cooldown, let until = account.cooldownUntil {
-            return "cooldown, " + SessionCheck.expiryText(until)
+            return "cooldown " + SessionCheck.expiryText(until).replacingOccurrences(of: "expires", with: "ends")
         }
         return nil
     }

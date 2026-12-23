@@ -4,7 +4,7 @@ import MusePoolCore
 /// Eight account colours; `colorIndex` indexes this palette everywhere (header, switcher, badges).
 enum AccountPalette {
     static let colors: [Color] = [.blue, .green, .orange, .pink, .purple, .teal, .red, .indigo]
-    static let names = ["Biru", "Hijau", "Oranye", "Merah muda", "Ungu", "Toska", "Merah", "Nila"]
+    static let names = ["Blue", "Green", "Orange", "Pink", "Purple", "Teal", "Red", "Indigo"]
 
     static func color(_ index: Int) -> Color {
         let n = colors.count

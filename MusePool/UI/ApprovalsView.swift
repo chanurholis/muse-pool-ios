@@ -11,8 +11,8 @@ struct ApprovalsView: View {
         NavigationStack {
             List {
                 if model.chat.approvals.isEmpty {
-                    ContentUnavailableView("Tidak ada persetujuan", systemImage: "checkmark.shield",
-                                           description: Text("Permintaan izin dari Muse (misalnya kirim email atau akses situs) muncul di sini untuk semua akun."))
+                    ContentUnavailableView("No approvals", systemImage: "checkmark.shield",
+                                           description: Text("Permission requests from Muse (for example sending an email or accessing a site) appear here for all accounts."))
                         .listRowBackground(Color.clear)
                 }
                 ForEach(model.chat.approvals) { ap in
@@ -28,10 +28,10 @@ struct ApprovalsView: View {
                     Section { Text(err).font(.footnote).foregroundStyle(.secondary) }
                 }
             }
-            .navigationTitle("Persetujuan")
+            .navigationTitle("Approvals")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Tutup") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button("Close") { dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { Task { await model.chat.refreshApprovals() } } label: { Image(systemName: "arrow.clockwise") }
                 }

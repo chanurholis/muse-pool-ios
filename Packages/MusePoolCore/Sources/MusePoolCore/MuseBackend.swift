@@ -136,11 +136,11 @@ public actor DemoBackend: MuseBackend {
     /// Strips a hand-over block so the echo only quotes the fresh question.
     static func reply(to text: String, label: String) -> String {
         var body = text
-        if let r = body.range(of: "[Akhir konteks]\n\n") {
+        if let r = body.range(of: "[End of context]\n\n") {
             body = String(body[r.upperBound...])
-            return "(\(label), demo, menerima konteks) Lanjut: \(body)"
+            return "(\(label), demo, received context) Continuing: \(body)"
         }
-        return "(\(label), demo) Kamu menulis: \(body)"
+        return "(\(label), demo) You wrote: \(body)"
     }
 
     public func approvals() async throws -> [Approval] {

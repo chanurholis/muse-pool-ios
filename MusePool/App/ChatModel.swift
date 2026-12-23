@@ -3,7 +3,7 @@ import Observation
 import UIKit
 import MusePoolCore
 
-/// Native chat state (Fase 2/3): threads, the running turn, approvals. Talks to the pool through
+/// Native chat state (Phase 2/3): threads, the running turn, approvals. Talks to the pool through
 /// `AppModel` for account state changes.
 @MainActor
 @Observable
@@ -56,7 +56,7 @@ final class ChatModel {
 
     @discardableResult
     func newThread(title: String? = nil) -> PoolThread {
-        let t = store.create(title: title ?? "Percakapan \(store.threads.count + 1)")
+        let t = store.create(title: title ?? "Conversation \(store.threads.count + 1)")
         persist()
         selectedThreadId = t.id
         return t
@@ -136,7 +136,7 @@ final class ChatModel {
         case .reply, .idle: draftText = nil
         case .failover(let from, let to, _):
             if let a = app.account(to), let f = app.account(from) {
-                app.toast = Toast(text: "\(f.label) gagal, dialihkan ke \(a.label)", colorIndex: a.colorIndex)
+                app.toast = Toast(text: "\(f.label) failed, redirected to \(a.label)", colorIndex: a.colorIndex)
             }
         default: break
         }
@@ -186,7 +186,7 @@ final class ChatModel {
             approvals.removeAll { $0.id == approval.id }
             app.toast = Toast(text: "\(option.label) · \(account.label)", colorIndex: account.colorIndex)
         } catch {
-            app.toast = Toast(text: "Gagal: \(error.localizedDescription)", colorIndex: nil)
+            app.toast = Toast(text: "Failed: \(error.localizedDescription)", colorIndex: nil)
         }
     }
 

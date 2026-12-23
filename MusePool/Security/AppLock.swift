@@ -10,7 +10,7 @@ enum AppLock {
 
     static func authenticate(reason: String) async -> Bool {
         let context = LAContext()
-        context.localizedCancelTitle = "Batal"
+        context.localizedCancelTitle = "Cancel"
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
             Log.security.notice("device owner authentication unavailable")

@@ -30,11 +30,11 @@ public enum CookieParseError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .tooLarge(let n):
-            return "Teks terlalu besar (\(n / 1024) KB). Batasnya \(CookieParser.maxBytes / 1024) KB."
+            return "Text too large (\(n / 1024) KB). The limit is \(CookieParser.maxBytes / 1024) KB."
         case .unrecognized:
-            return "Format tidak dikenali. Tempel baris \"a=b; c=d\", objek JSON, atau jar Netscape."
+            return "Unrecognized format. Paste an \"a=b; c=d\" line, a JSON object, or a Netscape cookie jar."
         case .missingRequired(let name):
-            return "Cookie \"\(name)\" wajib ada dan tidak boleh kosong."
+            return "The \"\(name)\" cookie is required and cannot be empty."
         }
     }
 }

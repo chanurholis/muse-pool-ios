@@ -36,7 +36,7 @@ public struct PoolThread: Codable, Equatable, Identifiable, Sendable {
         return messages[from...].compactMap { m in
             guard m.kind == nil else { return nil }
             if m.role == "assistant", m.accountId == accountId { return nil }
-            let label = m.accountId.flatMap { labels[$0] } ?? m.accountLabel ?? "akun lain"
+            let label = m.accountId.flatMap { labels[$0] } ?? m.accountLabel ?? "another account"
             return HandoffLine(role: m.role, accountLabel: label, text: m.text)
         }
     }
@@ -126,9 +126,9 @@ public final class ThreadStore {
         }
     }
 
-    /// Default title Muara uses for the muse.ai side: "Muara · <title>" -> here "MusePool · <title>".
+    /// Title used on the muse.ai side, like Muara's "Muara · <title>": here "MusePool · <title>".
     public static func remoteTitle(_ title: String, appName: String = "MusePool") -> String {
         let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return "\(appName) · \(t.isEmpty ? "Percakapan" : String(t.prefix(60)))"
+        return "\(appName) · \(t.isEmpty ? "Conversation" : String(t.prefix(60)))"
     }
 }

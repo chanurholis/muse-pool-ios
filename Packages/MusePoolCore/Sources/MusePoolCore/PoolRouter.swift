@@ -46,21 +46,21 @@ public enum Cooldown {
         }
     }
 
-    /// Short Indonesian reason for the "Dialihkan dari Akun A: …" note.
+    /// Short reason for the "Redirected from Account A: …" note.
     public static func reason(for failure: FailureKind) -> String {
         switch failure {
-        case .auth: return "login kedaluwarsa"
+        case .auth: return "login expired"
         case .gateway(let s):
-            if s == 429 { return "terlalu banyak permintaan (429)" }
-            if s >= 500 { return "gateway bermasalah (\(s))" }
-            return "gateway menolak (\(s))"
-        case .timeout: return "tidak menjawab"
-        case .closed: return "koneksi terputus"
-        case .spawn: return "gagal memulai"
-        case .internalError: return "kesalahan internal"
-        case .notFound: return "percakapan tidak ditemukan"
-        case .badRequest: return "permintaan tidak valid"
-        case .other: return "gagal"
+            if s == 429 { return "too many requests (429)" }
+            if s >= 500 { return "gateway error (\(s))" }
+            return "gateway refused (\(s))"
+        case .timeout: return "no response"
+        case .closed: return "connection lost"
+        case .spawn: return "failed to start"
+        case .internalError: return "internal error"
+        case .notFound: return "conversation not found"
+        case .badRequest: return "invalid request"
+        case .other: return "failed"
         }
     }
 }

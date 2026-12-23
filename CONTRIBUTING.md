@@ -61,10 +61,12 @@ Two levels, depending on what you change:
   Platform-specific behaviour goes behind `#if os(iOS)` (file protection) or into the app target (adapters).
 - Dependencies: none. Crypto comes from CryptoKit and CommonCrypto; protobuf is the hand-written wire codec.
   Keep it that way unless a dependency removes a real risk.
-- User-facing strings are Indonesian (the app's audience); code, comments and commit messages are English or
-  Indonesian, consistently within a file.
+- Everything is English: user-facing strings, code, comments, docs and commit messages. The hand-over context
+  sent to Muse is English too (Muara's is Indonesian; only the structure and limits are shared).
+- The app is universal (iPhone and iPad, iOS 17+). Do not hard-code device-specific sizes or assume a
+  particular model; layouts must work in portrait and landscape and in a resizable iPad window.
 - Names and values that also exist in Muara keep Muara's spelling: `switch`/`merge`, `priority`/`round_robin`,
-  account states `new|online|auth_needed|offline|cooldown|error`, the hand-over header text, the cooldown table.
+  account states `new|online|auth_needed|offline|cooldown|error`, the hand-over structure, the cooldown table.
 - Commit messages: imperative summary line, body explaining why. No generated-by or co-author trailers.
 
 ## Security rules (non-negotiable)

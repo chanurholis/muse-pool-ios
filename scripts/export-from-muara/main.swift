@@ -40,12 +40,12 @@ while !args.isEmpty {
 
 if let path = verify {
     guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { fail("cannot read \(path)") }
-    let pass = readPassphrase(prompt: "Kata sandi bundle: ")
+    let pass = readPassphrase(prompt: "Bundle passphrase: ")
     do {
         let payload = try ExportBundle.open(try ExportBundle.decodeText(text), passphrase: pass)
-        print("bundle ok: \(payload.accounts.count) akun, dibuat \(payload.createdAt), sumber \(payload.source)")
+        print("bundle ok: \(payload.accounts.count) accounts, created \(payload.createdAt), source \(payload.source)")
         for a in payload.accounts {
-            print("  - \(a.label) (prioritas \(a.priority), \(a.enabled ? "aktif" : "nonaktif"), cookie \(a.cookieHeader.count) karakter)")
+            print("  - \(a.label) (priority \(a.priority), \(a.enabled ? "enabled" : "disabled"), cookie header \(a.cookieHeader.count) characters)")
         }
     } catch { fail("verify failed: \(error.localizedDescription)") }
     exit(0)
@@ -73,23 +73,23 @@ while sqlite3_step(stmt) == SQLITE_ROW {
     let priority = Int(sqlite3_column_int(stmt, 4))
     let vmId = sqlite3_column_text(stmt, 5).map { String(cString: $0) } ?? ""
     if demo { skipped.append("\(label): demo"); continue }
-    if !enabled && !includeDisabled { skipped.append("\(label): nonaktif (pakai --include-disabled)"); continue }
+    if !enabled && !includeDisabled { skipped.append("\(label): disabled (use --include-disabled)"); continue }
     let cookiePath = "\(muaraDir)/muse/\(id)/.config/muse-cli/cookies.txt"
-    guard let raw = try? String(contentsOfFile: cookiePath, encoding: .utf8) else { skipped.append("\(label): tidak ada cookies.txt"); continue }
+    guard let raw = try? String(contentsOfFile: cookiePath, encoding: .utf8) else { skipped.append("\(label): no cookies.txt"); continue }
     do {
         let records = try CookieParser.parse(raw)
         accounts.append(ExportAccount(label: label, priority: priority, enabled: enabled,
                                       vmId: vmId.isEmpty ? nil : vmId, cookieHeader: CookieParser.headerValue(records)))
     } catch {
-        skipped.append("\(label): cookie tidak valid (\(error.localizedDescription))")
+        skipped.append("\(label): invalid cookies (\(error.localizedDescription))")
     }
 }
 guard !accounts.isEmpty else { fail("no exportable account. skipped: \(skipped.joined(separator: "; "))") }
 
-let pass = readPassphrase(prompt: "Kata sandi baru untuk bundle (min. 8 karakter): ")
+let pass = readPassphrase(prompt: "New passphrase for the bundle (min. 8 characters): ")
 if ProcessInfo.processInfo.environment["MUSEPOOL_PASSPHRASE"] == nil {
-    let again = readPassphrase(prompt: "Ulangi kata sandi: ")
-    guard again == pass else { fail("kata sandi tidak sama") }
+    let again = readPassphrase(prompt: "Repeat passphrase: ")
+    guard again == pass else { fail("passphrases do not match") }
 }
 do {
     let sealed = try ExportBundle.seal(ExportPayload(accounts: accounts), passphrase: pass)
@@ -97,7 +97,7 @@ do {
     let url = URL(fileURLWithPath: outPath)
     try Data(text.utf8).write(to: url, options: [.atomic])
     try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: outPath)
-    print("wrote \(outPath): \(accounts.count) akun (\(accounts.map { $0.label }.joined(separator: ", ")))")
-    for s in skipped { print("  dilewati: \(s)") }
-    print("Pindahkan file ini ke iPhone (AirDrop/Files), lalu MusePool > Pengaturan > Impor dari Muara.")
+    print("wrote \(outPath): \(accounts.count) account\(accounts.count == 1 ? "" : "s") (\(accounts.map { $0.label }.joined(separator: ", ")))")
+    for s in skipped { print("  skipped: \(s)") }
+    print("Move this file to the device (AirDrop/Files), then MusePool > Settings > Import from Muara.")
 } catch { fail("export failed: \(error.localizedDescription)") }

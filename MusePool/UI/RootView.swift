@@ -21,10 +21,10 @@ struct RootView: View {
                             .tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }
                             .tag(Tab.chat)
                         NavigationStack { AccountsView() }
-                            .tabItem { Label("Akun", systemImage: "person.2") }
+                            .tabItem { Label("Accounts", systemImage: "person.2") }
                             .tag(Tab.accounts)
                         NavigationStack { SettingsView() }
-                            .tabItem { Label("Pengaturan", systemImage: "gearshape") }
+                            .tabItem { Label("Settings", systemImage: "gearshape") }
                             .tag(Tab.settings)
                     }
                 }
@@ -80,11 +80,11 @@ struct LockScreen: View {
             Rectangle().fill(.thickMaterial).ignoresSafeArea()
             VStack(spacing: 20) {
                 Image(systemName: "lock.fill").font(.system(size: 44))
-                Text("MusePool terkunci").font(.title2.weight(.semibold))
+                Text("MusePool is locked").font(.title2.weight(.semibold))
                 Button {
                     Task { await model.unlock() }
                 } label: {
-                    Label("Buka", systemImage: "faceid")
+                    Label("Unlock", systemImage: "faceid")
                 }
                 .buttonStyle(.borderedProminent)
             }

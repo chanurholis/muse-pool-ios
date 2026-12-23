@@ -6,7 +6,7 @@ public enum Redaction {
         pattern: #"(?i)([A-Za-z0-9_-]*(?:hatch_sess|datr|token|sess|secret|password|cookie)[A-Za-z0-9_-]*)"?\s*[=:]\s*("?)([^;&\s"]+)"#)
     private static let bearerPattern = try! NSRegularExpression(pattern: #"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+"#)
 
-    public static let mask = "<disensor>"
+    public static let mask = "<redacted>"
 
     public static func redact(_ text: String) -> String {
         var out = text

@@ -102,10 +102,10 @@ check(expired.state == .authNeeded && expired.expiresAt != nil, "session: expire
 let live = SessionCheck.evaluate(hatchSessValue: "v", expires: now.addingTimeInterval(86_400 * 6), now: now)
 check(live.state == .online, "session: live cookie")
 check(SessionCheck.evaluate(hatchSessValue: "v", expires: nil, now: now) == SessionVerdict(state: .online, expiresAt: nil), "session: session cookie online")
-check(SessionCheck.expiryText(now.addingTimeInterval(86_400 * 6), now: now) == "habis dalam 6 hari", "expiry text days")
-check(SessionCheck.expiryText(now.addingTimeInterval(-7200), now: now) == "habis 2 jam lalu", "expiry text past hours")
-check(SessionCheck.expiryText(now.addingTimeInterval(90), now: now) == "habis dalam 1 menit", "expiry text minutes")
-check(SessionCheck.expiryText(nil, now: now).hasPrefix("cookie sesi"), "expiry text session cookie")
+check(SessionCheck.expiryText(now.addingTimeInterval(86_400 * 6), now: now) == "expires in 6 days", "expiry text days")
+check(SessionCheck.expiryText(now.addingTimeInterval(-7200), now: now) == "expired 2 hours ago", "expiry text past hours")
+check(SessionCheck.expiryText(now.addingTimeInterval(90), now: now) == "expires in 1 minute", "expiry text minutes")
+check(SessionCheck.expiryText(nil, now: now).hasPrefix("session cookie"), "expiry text session cookie")
 
 // MARK: Redaction
 let red = Redaction.redact("Cookie: hatch_sess=abc123; datr=zz9; plain=ok Authorization: Bearer eyJ.abc.def")

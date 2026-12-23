@@ -19,8 +19,8 @@ struct PoolEntry: TimelineEntry {
 struct PoolProvider: TimelineProvider {
     func placeholder(in context: Context) -> PoolEntry {
         PoolEntry(date: Date(), snapshot: WidgetSnapshot(mode: .switchMode, rows: [
-            .init(id: UUID(), label: "Utama", initials: "U", colorIndex: 0, state: .online, isActive: true),
-            .init(id: UUID(), label: "Kerja", initials: "K", colorIndex: 1, state: .online, isActive: false),
+            .init(id: UUID(), label: "Personal", initials: "P", colorIndex: 0, state: .online, isActive: true),
+            .init(id: UUID(), label: "Work", initials: "W", colorIndex: 1, state: .online, isActive: false),
         ]))
     }
 
@@ -47,8 +47,8 @@ struct PoolWidget: Widget {
             PoolWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("Akun MusePool")
-        .description("Akun muse.ai yang aktif dan status pool.")
+        .configurationDisplayName("MusePool account")
+        .description("The active muse.ai account and the pool status.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -100,7 +100,7 @@ struct PoolWidgetView: View {
                             }
                         }
                         if snap.rows.count > 4 {
-                            Text("+\(snap.rows.count - 4) lagi").font(.caption2).foregroundStyle(.secondary)
+                            Text("+\(snap.rows.count - 4) more").font(.caption2).foregroundStyle(.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -112,7 +112,7 @@ struct PoolWidgetView: View {
         } else {
             VStack(spacing: 6) {
                 Image(systemName: "person.2").font(.title2)
-                Text("Buka MusePool untuk menambah akun").font(.caption2).multilineTextAlignment(.center)
+                Text("Open MusePool to add accounts").font(.caption2).multilineTextAlignment(.center)
             }
             .foregroundStyle(.secondary)
         }
@@ -150,9 +150,9 @@ struct ActiveBlock: View {
             }
             Spacer(minLength: 0)
             Text(row.label).font(.headline).lineLimit(1)
-            Text(mode == .merge ? "Gabung · \(row.state.label)" : row.state.label)
+            Text(mode == .merge ? "Merge · \(row.state.label)" : row.state.label)
                 .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-            Text("Ketuk: akun berikutnya").font(.caption2).foregroundStyle(.tertiary)
+            Text("Tap: next account").font(.caption2).foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -19,9 +19,9 @@ struct ChatTab: View {
                 WebContainerView(account: account, cache: model.web)
             }
         } else {
-            ContentUnavailableView("Tidak ada akun aktif",
+            ContentUnavailableView("No active account",
                                    systemImage: "person.crop.circle.badge.questionmark",
-                                   description: Text("Pilih akun lewat tombol di header."))
+                                   description: Text("Pick an account with the button in the header."))
         }
     }
 }
@@ -33,11 +33,11 @@ struct SessionBanner: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: account.displayState().symbol).foregroundStyle(.red)
-            Text(account.state == .new ? "Akun \(account.label) belum login." : "Sesi \(account.label) habis.")
+            Text(account.state == .new ? "\(account.label) is not logged in." : "\(account.label)'s session has expired.")
                 .font(.subheadline)
                 .lineLimit(2)
             Spacer()
-            Button(account.state == .new ? "Login" : "Login ulang") {
+            Button(account.state == .new ? "Log in" : "Log in again") {
                 model.present(.login(account))
             }
             .buttonStyle(.borderedProminent)
@@ -56,11 +56,11 @@ struct OfflineBanner: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "wifi.slash").foregroundStyle(.orange)
-            Text("Tidak ada koneksi. Menampilkan konten terakhir.")
+            Text("No connection. Showing the last loaded content.")
                 .font(.subheadline)
                 .lineLimit(2)
             Spacer()
-            Button("Coba lagi") {
+            Button("Try again") {
                 model.web.peek(account.id)?.reload()
                 Task { await model.checkSession(account.id) }
             }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,18 +21,18 @@
 </style>
 </head>
 <body>
-<header>Muse · akun demo<small>Halaman tiruan, tidak terhubung ke muse.ai</small></header>
+<header>Muse · demo account<small>Mock page, not connected to muse.ai</small></header>
 <main id="log">
-  <div class="msg bot">Halo! Ini akun demo MusePool. Tahan avatar di header untuk pindah ke akun lain, atau ketik sesuatu di sini.</div>
+  <div class="msg bot">Hi! This is a MusePool demo account. Long-press the avatar in the header to switch to another account, or type something here.</div>
 </main>
 <form id="f">
-  <input id="t" placeholder="Tulis pesan…" autocomplete="off" aria-label="Pesan">
-  <button type="submit">Kirim</button>
+  <input id="t" placeholder="Write a message…" autocomplete="off" aria-label="Message">
+  <button type="submit">Send</button>
 </form>
 <script>
   const log = document.getElementById('log'), f = document.getElementById('f'), t = document.getElementById('t');
-  const replies = ['Siap, dicatat.', 'Dalam mode demo saya hanya menggema. Akun asli dijawab oleh Muse di muse.ai.',
-                   'Coba geser header ke kiri untuk akun berikutnya.', 'Pesanmu tetap ada di sini selama tab ini hidup.'];
+  const replies = ['Noted.', 'In demo mode I only echo. Real accounts are answered by Muse at muse.ai.',
+                   'Try swiping the header left for the next account.', 'Your messages stay here as long as this tab is alive.'];
   let n = 0;
   function add(text, cls) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); d.scrollIntoView({ block: 'end' }); }
   f.addEventListener('submit', e => {

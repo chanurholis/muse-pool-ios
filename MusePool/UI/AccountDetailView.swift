@@ -32,16 +32,16 @@ struct AccountDetailView: View {
                 Section("Status") {
                     LabeledContent("Status", value: account.displayState().label)
                     if !account.demo {
-                        LabeledContent("Sesi", value: SessionCheck.expiryText(account.sessionExpiresAt))
+                        LabeledContent("Session", value: SessionCheck.expiryText(account.sessionExpiresAt))
                     }
-                    LabeledContent("Sumber", value: sourceText(account.source))
+                    LabeledContent("Source", value: sourceText(account.source))
                     if let used = account.lastUsedAt {
-                        LabeledContent("Terakhir dipakai") {
+                        LabeledContent("Last used") {
                             Text(used, format: .relative(presentation: .named))
                         }
                     }
                     if !account.lastError.isEmpty {
-                        LabeledContent("Catatan", value: account.lastError)
+                        LabeledContent("Note", value: account.lastError)
                     }
                     if !account.vmId.isEmpty {
                         LabeledContent("VM", value: String(account.vmId.prefix(4)) + "…")
@@ -49,37 +49,37 @@ struct AccountDetailView: View {
                 }
 
                 Section {
-                    Toggle("Tampil di switcher", isOn: Binding(
+                    Toggle("Show in switcher", isOn: Binding(
                         get: { account.enabled },
                         set: { model.setEnabled(account.id, $0) }))
                     if account.id != model.activeId && account.enabled {
-                        Button("Jadikan akun aktif") { model.switchTo(account.id) }
+                        Button("Make active") { model.switchTo(account.id) }
                     }
-                    Stepper("Prioritas Gabung: \(account.priority)", value: Binding(
+                    Stepper("Merge priority: \(account.priority)", value: Binding(
                         get: { account.priority },
                         set: { model.setPriority(account.id, $0) }), in: 0...9)
                     if account.turns > 0 || account.errors > 0 {
-                        LabeledContent("Giliran / gagal", value: "\(account.turns) / \(account.errors)")
+                        LabeledContent("Turns / failures", value: "\(account.turns) / \(account.errors)")
                     }
                 }
 
                 if !account.demo {
                     Section("Login") {
-                        Button(account.displayState().needsLogin ? "Login di muse.ai" : "Login ulang") {
+                        Button(account.displayState().needsLogin ? "Log in at muse.ai" : "Log in again") {
                             model.present(.login(account))
                         }
-                        Button("Tempel cookie…") { model.present(.paste(account)) }
-                        Button("Periksa sesi sekarang") {
+                        Button("Paste cookies…") { model.present(.paste(account)) }
+                        Button("Check session now") {
                             Task { await model.checkSession(account.id) }
                         }
                         if account.displayState() == .online {
-                            Button("Keluar (logout)", role: .destructive) { confirmLogout = true }
+                            Button("Log out", role: .destructive) { confirmLogout = true }
                         }
                     }
                 }
 
                 Section {
-                    Button("Hapus akun…", role: .destructive) { pendingDelete = account }
+                    Button("Delete account…", role: .destructive) { pendingDelete = account }
                 }
             }
             .navigationTitle(account.label)
@@ -89,22 +89,22 @@ struct AccountDetailView: View {
             .onDisappear {
                 if model.account(accountId) != nil, label != account.label { commitLabel(account) }
             }
-            .confirmationDialog("Keluar dari \(account.label)?", isPresented: $confirmLogout, titleVisibility: .visible) {
-                Button("Keluar", role: .destructive) {
+            .confirmationDialog("Log out of \(account.label)?", isPresented: $confirmLogout, titleVisibility: .visible) {
+                Button("Log out", role: .destructive) {
                     Task { await model.logout(account.id) }
                 }
             } message: {
-                Text("Cookie dan data situs akun ini dihapus dari iPhone. Akun tetap ada di daftar dan bisa login lagi.")
+                Text("This account's cookies and site data are removed from this device. The account stays in the list and can log in again.")
             }
             .deleteAccountDialog(account: $pendingDelete) { dismiss() }
-            .alert("Tidak bisa disimpan",
+            .alert("Cannot save",
                    isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(errorMessage ?? "")
             }
         } else {
-            ContentUnavailableView("Akun sudah dihapus", systemImage: "trash")
+            ContentUnavailableView("Account deleted", systemImage: "trash")
         }
     }
 
@@ -120,10 +120,10 @@ struct AccountDetailView: View {
 
     private func sourceText(_ source: AccountSource) -> String {
         switch source {
-        case .web: return "Login di aplikasi"
-        case .paste: return "Tempel cookie"
+        case .web: return "In-app login"
+        case .paste: return "Pasted cookies"
         case .demo: return "Demo (offline)"
-        case .muara: return "Impor dari Muara"
+        case .muara: return "Imported from Muara"
         }
     }
 }

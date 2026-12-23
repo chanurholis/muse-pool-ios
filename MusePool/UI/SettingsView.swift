@@ -10,30 +10,30 @@ struct SettingsView: View {
         Form {
             Section {
                 Picker("Mode", selection: $model.settings.mode) {
-                    Text("Pindah (satu akun aktif)").tag(PoolMode.switchMode)
-                    Text("Gabung (otomatis)").tag(PoolMode.merge)
+                    Text("Switch (one active account)").tag(PoolMode.switchMode)
+                    Text("Merge (automatic)").tag(PoolMode.merge)
                 }
                 if model.settings.mode == .merge {
-                    Picker("Strategi", selection: $model.settings.strategy) {
-                        Text("Prioritas").tag(PoolStrategy.priority)
-                        Text("Bergilir").tag(PoolStrategy.roundRobin)
+                    Picker("Strategy", selection: $model.settings.strategy) {
+                        Text("Priority").tag(PoolStrategy.priority)
+                        Text("Round robin").tag(PoolStrategy.roundRobin)
                     }
                 }
-                Toggle("Chat native (tanpa web)", isOn: $model.settings.nativeChat)
+                Toggle("Native chat (no web view)", isOn: $model.settings.nativeChat)
                 if model.settings.nativeChat {
-                    Toggle("Konfirmasi sebelum oper konteks", isOn: $model.settings.confirmHandoff)
+                    Toggle("Confirm before handing over context", isOn: $model.settings.confirmHandoff)
                 }
             } header: {
                 Text("Pool")
             } footer: {
                 Text(model.settings.nativeChat
-                     ? "Chat native bicara langsung ke gateway muse.ai (protokol tidak resmi, bisa berubah). Mode Gabung dan failover hanya berlaku di chat native; prioritas akun diatur di detail akun."
-                     : "Chat web menampilkan muse.ai asli per akun. Nyalakan chat native untuk mode Gabung, failover otomatis, dan persetujuan lintas akun.")
+                     ? "Native chat talks to the muse.ai gateway directly (unofficial protocol, may change). Merge mode and failover apply to native chat only; account priorities are set in the account detail."
+                     : "Web chat shows the real muse.ai per account. Turn on native chat for Merge mode, automatic failover and cross-account approvals.")
             }
 
-            Section("Saat dibuka") {
-                Picker("Akun saat dibuka", selection: $model.settings.openWithAccountId) {
-                    Text("Akun terakhir dipakai").tag(UUID?.none)
+            Section("On launch") {
+                Picker("Account on launch", selection: $model.settings.openWithAccountId) {
+                    Text("Last used account").tag(UUID?.none)
                     ForEach(model.accounts) { a in
                         Text(a.label).tag(Optional(a.id))
                     }
@@ -41,48 +41,48 @@ struct SettingsView: View {
             }
 
             Section {
-                Stepper("Akun siap pakai: \(model.settings.warmLimit)",
+                Stepper("Accounts kept ready: \(model.settings.warmLimit)",
                         value: $model.settings.warmLimit, in: PoolSettings.warmLimitRange)
             } header: {
-                Text("Performa")
+                Text("Performance")
             } footer: {
-                Text("Berapa akun yang tetap dimuat di memori supaya pindah akun instan. Lebih banyak berarti memori lebih besar; saat memori menipis, akun yang tidak aktif dilepas otomatis.")
+                Text("How many accounts stay loaded in memory so switching is instant. More means more memory; when memory runs low, inactive accounts are released automatically.")
             }
 
-            Section("Keamanan") {
-                Toggle("Kunci dengan Face ID / kode sandi", isOn: $model.settings.appLockEnabled)
+            Section("Security") {
+                Toggle("Lock with Face ID / passcode", isOn: $model.settings.appLockEnabled)
                     .disabled(!AppLock.canLock)
                 if model.settings.appLockEnabled {
-                    Picker("Kunci lagi setelah", selection: $model.settings.autoLockMinutes) {
+                    Picker("Lock again after", selection: $model.settings.autoLockMinutes) {
                         ForEach(PoolSettings.autoLockChoices, id: \.self) { m in
-                            Text(m == 0 ? "Segera" : "\(m) menit").tag(m)
+                            Text(m == 0 ? "Immediately" : "\(m) min").tag(m)
                         }
                     }
                 }
                 if !AppLock.canLock {
-                    Text("Atur kode sandi perangkat dulu untuk memakai kunci.")
+                    Text("Set a device passcode first to use the lock.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
 
-            Section("Sesi") {
-                Button("Periksa semua sesi sekarang") {
+            Section("Sessions") {
+                Button("Check all sessions now") {
                     Task { await model.checkAllSessions() }
                 }
             }
 
             Section {
-                Button("Impor dari Muara…", systemImage: "square.and.arrow.down") { model.present(.importBundle) }
-                Button("Persetujuan", systemImage: "hand.raised") { model.present(.approvals) }
+                Button("Import from Muara…", systemImage: "square.and.arrow.down") { model.present(.importBundle) }
+                Button("Approvals", systemImage: "hand.raised") { model.present(.approvals) }
             } header: {
-                Text("Pool lintas perangkat")
+                Text("Pool across devices")
             } footer: {
-                Text("Ekspor akun dari Muara di Mac dengan scripts/export-from-muara.sh, lalu impor di sini dengan kata sandi bundle. Shortcuts: \"Ganti akun MusePool\" dan \"Akun MusePool berikutnya\" tersedia di aplikasi Shortcuts dan Action Button; widget Home Screen menampilkan akun aktif.")
+                Text("Export accounts from Muara on the Mac with scripts/export-from-muara.sh, then import them here with the bundle passphrase. Shortcuts: \"Switch MusePool account\" and \"Next MusePool account\" are available in the Shortcuts app and for the Action button; the Home Screen widget shows the active account.")
             }
 
             Section {
-                Button(copied ? "Tersalin" : "Salin diagnostik") {
+                Button(copied ? "Copied" : "Copy diagnostics") {
                     UIPasteboard.general.string = model.diagnosticsText()
                     copied = true
                     Task {
@@ -91,18 +91,18 @@ struct SettingsView: View {
                     }
                 }
             } header: {
-                Text("Diagnostik")
+                Text("Diagnostics")
             } footer: {
-                Text("Ringkasan status akun tanpa nilai cookie atau token.")
+                Text("A summary of account states without cookie or token values.")
             }
 
-            Section("Tentang") {
-                LabeledContent("Versi", value: versionText)
-                LabeledContent("Akun", value: "\(model.accounts.count) dari \(PoolStore.maxAccounts)")
-                LabeledContent("Akun siap pakai saat ini", value: "\(model.web.warmIds.count)")
+            Section("About") {
+                LabeledContent("Version", value: versionText)
+                LabeledContent("Accounts", value: "\(model.accounts.count) of \(PoolStore.maxAccounts)")
+                LabeledContent("Accounts ready now", value: "\(model.web.warmIds.count)")
             }
         }
-        .navigationTitle("Pengaturan")
+        .navigationTitle("Settings")
     }
 
     private var versionText: String {

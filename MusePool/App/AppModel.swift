@@ -51,7 +51,7 @@ final class AppModel {
 
     let store: PoolStore
     let web = WebViewCache()
-    /// Fase 2/3: native chat, approvals, turn engine. Created once; owns the gateway clients.
+    /// Phase 2/3: native chat, approvals, turn engine. Created once; owns the gateway clients.
     private(set) var chat: ChatModel!
 
     private var backgroundedAt: Date?
@@ -136,7 +136,7 @@ final class AppModel {
             Log.pool.info("switched to \(id.uuidString.prefix(8), privacy: .public)")
             if announce {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                toast = Toast(text: "Sekarang: \(target.label)", colorIndex: target.colorIndex)
+                toast = Toast(text: "Now: \(target.label)", colorIndex: target.colorIndex)
             }
         }
         Task { await checkSession(id) }
@@ -179,7 +179,7 @@ final class AppModel {
         syncFromStore()
     }
 
-    /// Fase 3: lower number = preferred in Merge/priority mode.
+    /// Phase 3: lower number = preferred in Merge/priority mode.
     func setPriority(_ id: UUID, _ priority: Int) {
         store.modify(id: id) { $0.priority = max(0, min(priority, 9)) }
         syncFromStore()
@@ -218,7 +218,7 @@ final class AppModel {
             if let id = activeId { store.setActive(id) }
         }
         syncFromStore()
-        toast = Toast(text: "Akun \(account.label) dihapus", colorIndex: nil)
+        toast = Toast(text: "Account \(account.label) deleted", colorIndex: nil)
         Log.pool.info("deleted \(id.uuidString.prefix(8), privacy: .public)")
     }
 
@@ -237,7 +237,7 @@ final class AppModel {
         }
         syncFromStore()
         web.peek(id)?.load(URLRequest(url: WebViewFactory.museHome))
-        toast = Toast(text: "\(account.label) keluar", colorIndex: account.colorIndex)
+        toast = Toast(text: "\(account.label) logged out", colorIndex: account.colorIndex)
     }
 
     // MARK: Sessions (FR-40...FR-43)
@@ -276,7 +276,7 @@ final class AppModel {
                 a.lastError = "" // never logged in yet: keep `new`
             } else {
                 a.state = .authNeeded
-                a.lastError = cookie == nil ? "Sesi tidak ditemukan" : "Sesi kedaluwarsa"
+                a.lastError = cookie == nil ? "Session not found" : "Session expired"
             }
         }
         syncFromStore()
@@ -306,7 +306,7 @@ final class AppModel {
         await checkSession(id)
         web.peek(id)?.load(URLRequest(url: WebViewFactory.museHome))
         if let updated = account(id), updated.state == .online {
-            toast = Toast(text: "Cookie \(updated.label) terpasang", colorIndex: updated.colorIndex)
+            toast = Toast(text: "Cookies applied to \(updated.label)", colorIndex: updated.colorIndex)
         }
     }
 
@@ -318,7 +318,7 @@ final class AppModel {
         switchTo(id, announce: false)
         if let a = account(id) {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            toast = Toast(text: "Login \(a.label) berhasil", colorIndex: a.colorIndex)
+            toast = Toast(text: "\(a.label) logged in", colorIndex: a.colorIndex)
         }
     }
 
@@ -330,12 +330,12 @@ final class AppModel {
         guard ns.domain == NSURLErrorDomain, offlineCodes.contains(ns.code) else { return }
         store.modify(id: id) { a in
             if a.state == .online || a.state == .new { a.state = .offline }
-            a.lastError = "Tidak ada koneksi"
+            a.lastError = "No connection"
         }
         syncFromStore()
     }
 
-    // MARK: Turns (Fase 2/3)
+    // MARK: Turns (Phase 2/3)
 
     /// Applies what a turn learned about the accounts: state, cooldown, counters, VM id.
     func applyOutcomes(_ outcomes: [AccountOutcome]) {
@@ -363,7 +363,7 @@ final class AppModel {
         syncFromStore()
     }
 
-    /// Fase 3: one account from a Muara export bundle. Cookies go to the Keychain and the web data store.
+    /// Phase 3: one account from a Muara export bundle. Cookies go to the Keychain and the web data store.
     func importAccount(_ exported: ExportAccount) async throws {
         let records = try CookieParser.parse(exported.cookieHeader)
         let account = try store.add(label: exported.label, colorIndex: nil, source: .muara, demo: false)
@@ -419,7 +419,7 @@ final class AppModel {
     }
 
     func unlock() async {
-        if await AppLock.authenticate(reason: "Buka MusePool") { isLocked = false }
+        if await AppLock.authenticate(reason: "Unlock MusePool") { isLocked = false }
     }
 
     // MARK: Diagnostics (FR-72)

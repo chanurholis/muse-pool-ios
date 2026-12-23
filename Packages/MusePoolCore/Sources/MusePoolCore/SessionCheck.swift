@@ -9,7 +9,7 @@ public struct SessionVerdict: Equatable, Sendable {
     }
 }
 
-/// Decides whether an account is logged in from its `hatch_sess` cookie alone (Fase 1).
+/// Decides whether an account is logged in from its `hatch_sess` cookie alone (Phase 1).
 public enum SessionCheck {
     public static func evaluate(hatchSessValue: String?, expires: Date?, now: Date = Date()) -> SessionVerdict {
         guard let v = hatchSessValue, !v.trimmingCharacters(in: .whitespaces).isEmpty else {
@@ -21,22 +21,22 @@ public enum SessionCheck {
         return SessionVerdict(state: .online, expiresAt: expires)
     }
 
-    /// "habis dalam 6 hari", "habis 2 jam lalu", or "cookie sesi (tanpa tanggal habis)".
+    /// "expires in 6 days", "expired 2 hours ago", or "session cookie (no expiry date)".
     public static func expiryText(_ expires: Date?, now: Date = Date()) -> String {
-        guard let e = expires else { return "cookie sesi (tanpa tanggal habis)" }
+        guard let e = expires else { return "session cookie (no expiry date)" }
         let seconds = e.timeIntervalSince(now)
         let span = describe(abs(seconds))
-        return seconds >= 0 ? "habis dalam \(span)" : "habis \(span) lalu"
+        return seconds >= 0 ? "expires in \(span)" : "expired \(span) ago"
     }
 
     private static func describe(_ seconds: TimeInterval) -> String {
         let minutes = Int(seconds / 60)
-        if minutes < 1 { return "kurang dari semenit" }
-        if minutes < 60 { return "\(minutes) menit" }
+        if minutes < 1 { return "less than a minute" }
+        if minutes < 60 { return "\(minutes) minute\(minutes == 1 ? "" : "s")" }
         let hours = minutes / 60
-        if hours < 48 { return "\(hours) jam" }
+        if hours < 48 { return "\(hours) hour\(hours == 1 ? "" : "s")" }
         let days = hours / 24
-        if days < 60 { return "\(days) hari" }
+        if days < 60 { return "\(days) day\(days == 1 ? "" : "s")" }
         return "\(days / 30) bulan"
     }
 }

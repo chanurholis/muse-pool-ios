@@ -11,7 +11,7 @@ struct WelcomeView: View {
                 .foregroundStyle(.tint)
             VStack(spacing: 8) {
                 Text("MusePool").font(.largeTitle.weight(.bold))
-                Text("Banyak akun muse.ai dalam satu aplikasi. Tahan avatar di header untuk pindah akun kapan saja.")
+                Text("Several muse.ai accounts in one app. Long-press the avatar in the header to switch accounts at any time.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 32)
@@ -21,7 +21,7 @@ struct WelcomeView: View {
                 Button {
                     model.present(.add)
                 } label: {
-                    Label("Tambah akun muse.ai", systemImage: "plus.circle.fill")
+                    Label("Add a muse.ai account", systemImage: "plus.circle.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -30,14 +30,14 @@ struct WelcomeView: View {
                 Button {
                     model.addDemo()
                 } label: {
-                    Label("Coba mode demo (offline)", systemImage: "wand.and.stars")
+                    Label("Try demo mode (offline)", systemImage: "wand.and.stars")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
             }
             .padding(.horizontal, 24)
-            Text("Akun yang kamu tambahkan adalah akun muse.ai milikmu sendiri. Aplikasi ini tidak membuat akun baru.")
+            Text("The accounts you add are your own muse.ai accounts. This app does not create new accounts.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

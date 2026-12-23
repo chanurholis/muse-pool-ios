@@ -17,13 +17,13 @@ struct AccountsView: View {
                         Button(role: .destructive) {
                             pendingDelete = account
                         } label: {
-                            Label("Hapus", systemImage: "trash")
+                            Label("Delete", systemImage: "trash")
                         }
                         if !account.demo && account.displayState().needsLogin {
                             Button {
                                 model.present(.login(account))
                             } label: {
-                                Label("Login", systemImage: "person.badge.key")
+                                Label("Log in", systemImage: "person.badge.key")
                             }
                             .tint(.blue)
                         }
@@ -33,7 +33,7 @@ struct AccountsView: View {
                             Button {
                                 model.switchTo(account.id)
                             } label: {
-                                Label("Aktifkan", systemImage: "arrow.right.circle")
+                                Label("Activate", systemImage: "arrow.right.circle")
                             }
                             .tint(.green)
                         }
@@ -43,12 +43,12 @@ struct AccountsView: View {
                     model.move(fromOffsets: from, toOffset: to)
                 }
             } header: {
-                Text("\(model.accounts.count) dari \(PoolStore.maxAccounts) akun")
+                Text("\(model.accounts.count) of \(PoolStore.maxAccounts) accounts")
             } footer: {
-                Text("Tahan lalu geser untuk mengubah urutan. Urutan ini dipakai di switcher dan saat menggeser header.")
+                Text("Touch and hold, then drag to reorder. This order is used by the switcher and when swiping the header.")
             }
         }
-        .navigationTitle("Akun")
+        .navigationTitle("Accounts")
         .navigationDestination(for: UUID.self) { id in
             AccountDetailView(accountId: id)
         }
@@ -61,7 +61,7 @@ struct AccountsView: View {
                     Image(systemName: "plus")
                 }
                 .disabled(model.accounts.count >= PoolStore.maxAccounts)
-                .accessibilityLabel("Tambah akun")
+                .accessibilityLabel("Add account")
             }
         }
         .deleteAccountDialog(account: $pendingDelete)
@@ -83,7 +83,7 @@ struct AccountRow: View {
                             .background(Color.secondary.opacity(0.15), in: Capsule())
                     }
                     if !account.enabled {
-                        Text("nonaktif").font(.caption2).foregroundStyle(.secondary)
+                        Text("disabled").font(.caption2).foregroundStyle(.secondary)
                     }
                 }
                 HStack(spacing: 8) {
@@ -112,20 +112,20 @@ struct DeleteAccountDialog: ViewModifier {
 
     func body(content: Content) -> some View {
         content.confirmationDialog(
-            account.map { "Hapus akun \"\($0.label)\"?" } ?? "",
+            account.map { "Delete account \"\($0.label)\"?" } ?? "",
             isPresented: Binding(get: { account != nil }, set: { if !$0 { account = nil } }),
             titleVisibility: .visible,
             presenting: account
         ) { a in
-            Button("Hapus \(a.label)", role: .destructive) {
+            Button("Delete \(a.label)", role: .destructive) {
                 Task {
                     await model.deleteAccount(a.id)
                     onDeleted()
                 }
             }
-            Button("Batal", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("Login, cookie, dan data lokal akun ini dihapus dari iPhone. Akun di muse.ai sendiri tidak berubah.")
+            Text("This account's login, cookies and local data are removed from this device. The muse.ai account itself is unchanged.")
         }
     }
 }

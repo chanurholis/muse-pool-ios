@@ -25,7 +25,7 @@ struct AccountHeader: View {
                         .font(.body.weight(.semibold))
                         .padding(8)
                 }
-                .accessibilityLabel("Pindah akun")
+                .accessibilityLabel("Switch account")
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
@@ -45,7 +45,7 @@ struct AccountHeader: View {
             )
             .animation(.easeInOut(duration: 0.2), value: account.colorIndex)
             .accessibilityElement(children: .contain)
-            .accessibilityHint("Tahan untuk membuka daftar akun, geser ke samping untuk akun berikutnya")
+            .accessibilityHint("Long-press to open the account list, swipe sideways for the next account")
         }
     }
 }

@@ -15,46 +15,46 @@ struct AddAccountView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Akun") {
-                    TextField("Label, mis. Pribadi atau Kerja", text: $label)
+                Section("Account") {
+                    TextField("Label, e.g. Personal or Work", text: $label)
                         .focused($labelFocused)
                         .submitLabel(.done)
                     ColorPickerRow(selected: colorIndex) { colorIndex = $0 }
                 }
                 Section {
-                    Toggle("Akun demo (offline)", isOn: $demo)
+                    Toggle("Demo account (offline)", isOn: $demo)
                 } footer: {
-                    Text("Akun demo memakai halaman tiruan tanpa jaringan, untuk mencoba pindah akun tanpa akun asli.")
+                    Text("A demo account uses a mock page with no network, to try switching without a real account.")
                 }
                 Section {
                     Button {
                         create(thenLogin: true)
                     } label: {
-                        Label(demo ? "Buat akun demo" : "Lanjut ke login muse.ai",
+                        Label(demo ? "Create demo account" : "Continue to muse.ai login",
                               systemImage: demo ? "wand.and.stars" : "person.badge.key")
                     }
                     if !demo {
                         Button {
                             create(thenLogin: false)
                         } label: {
-                            Label("Tempel cookie sebagai gantinya", systemImage: "doc.on.clipboard")
+                            Label("Paste cookies instead", systemImage: "doc.on.clipboard")
                         }
                     }
                 }
                 .disabled(label.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            .navigationTitle("Tambah akun")
+            .navigationTitle("Add account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Batal") { dismiss() }
+                    Button("Cancel") { dismiss() }
                 }
             }
             .onAppear {
                 colorIndex = model.store.nextColorIndex()
                 labelFocused = true
             }
-            .alert("Tidak bisa menambah akun",
+            .alert("Cannot add account",
                    isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {

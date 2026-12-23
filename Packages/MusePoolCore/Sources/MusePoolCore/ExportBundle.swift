@@ -42,10 +42,10 @@ public enum ExportError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .badFormat: return "File ekspor tidak dikenali."
-        case .badPassphrase: return "Kata sandi salah atau file rusak."
-        case .tooLarge: return "File ekspor terlalu besar."
-        case .weakPassphrase: return "Kata sandi minimal 8 karakter."
+        case .badFormat: return "Unrecognized export file."
+        case .badPassphrase: return "Wrong passphrase or corrupted file."
+        case .tooLarge: return "Export file too large."
+        case .weakPassphrase: return "The passphrase must be at least 8 characters."
         }
     }
 }

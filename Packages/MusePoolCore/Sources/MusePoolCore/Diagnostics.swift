@@ -1,6 +1,6 @@
 import Foundation
 
-/// Redacted summary for the "Salin diagnostik" button. Never includes cookie or token values.
+/// Redacted summary for the "Copy diagnostics" button. Never includes cookie or token values.
 public enum Diagnostics {
     public static func report(accounts: [Account], settings: PoolSettings, appVersion: String, system: String,
                               warmAccountIds: [UUID] = [], now: Date = Date()) -> String {

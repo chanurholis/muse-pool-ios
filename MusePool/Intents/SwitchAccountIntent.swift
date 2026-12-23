@@ -4,7 +4,7 @@ import MusePoolCore
 
 /// Accounts as Shortcuts sees them (labels only).
 struct AccountEntity: AppEntity, Identifiable {
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Akun MusePool")
+    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "MusePool account")
     static var defaultQuery = AccountQuery()
 
     var id: UUID
@@ -25,17 +25,17 @@ struct AccountQuery: EntityQuery {
     func suggestedEntities() async throws -> [AccountEntity] { AccountEntity.all() }
 }
 
-/// "Ganti akun MusePool ke <akun>" from Shortcuts, Siri or the Action button. Opens the app on that account.
+/// "Switch MusePool to <account>" from Shortcuts, Siri or the Action button. Opens the app on that account.
 struct SwitchAccountIntent: AppIntent {
-    static var title: LocalizedStringResource = "Ganti akun MusePool"
-    static var description = IntentDescription("Membuka MusePool dengan akun muse.ai pilihan.")
+    static var title: LocalizedStringResource = "Switch MusePool account"
+    static var description = IntentDescription("Opens MusePool on the chosen muse.ai account.")
     static var openAppWhenRun: Bool = true
 
-    @Parameter(title: "Akun")
+    @Parameter(title: "Account")
     var account: AccountEntity
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Ganti ke \(\.$account)")
+        Summary("Switch to \(\.$account)")
     }
 
     @MainActor
@@ -45,9 +45,9 @@ struct SwitchAccountIntent: AppIntent {
     }
 }
 
-/// "Akun MusePool berikutnya" for a one-tap toggle.
+/// "Next MusePool account" for a one-tap toggle.
 struct NextAccountIntent: AppIntent {
-    static var title: LocalizedStringResource = "Akun MusePool berikutnya"
+    static var title: LocalizedStringResource = "Next MusePool account"
     static var openAppWhenRun: Bool = true
 
     @MainActor
@@ -59,10 +59,10 @@ struct NextAccountIntent: AppIntent {
 
 struct MusePoolShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: NextAccountIntent(), phrases: ["Akun berikutnya di \(.applicationName)", "Ganti akun \(.applicationName)"],
-                    shortTitle: "Akun berikutnya", systemImageName: "arrow.triangle.2.circlepath")
-        AppShortcut(intent: SwitchAccountIntent(), phrases: ["Ganti akun \(.applicationName) ke \(\.$account)"],
-                    shortTitle: "Ganti akun", systemImageName: "person.2")
+        AppShortcut(intent: NextAccountIntent(), phrases: ["Next account in \(.applicationName)", "Switch \(.applicationName) account"],
+                    shortTitle: "Next account", systemImageName: "arrow.triangle.2.circlepath")
+        AppShortcut(intent: SwitchAccountIntent(), phrases: ["Switch \(.applicationName) to \(\.$account)"],
+                    shortTitle: "Switch account", systemImageName: "person.2")
     }
 }
 

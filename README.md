@@ -1,8 +1,8 @@
 # MusePool iOS
 
-A native iPhone app (Swift, SwiftUI) that holds several muse.ai accounts at once and switches between them in
-one or two taps. The full specification is in [PRD.md](PRD.md) (Indonesian). Personal use: installed straight
-from Xcode onto the iPhone, not through the App Store.
+A native iOS app (Swift, SwiftUI) for any iPhone or iPad on iOS 17 or later. It holds several muse.ai accounts
+at once and switches between them in one or two taps. The full specification is in [PRD.md](PRD.md). Personal
+use: installed straight from Xcode onto the device, not through the App Store.
 
 All three PRD phases are written:
 
@@ -11,6 +11,8 @@ All three PRD phases are written:
 | 1 | Native shell + one isolated muse.ai web session per account, switcher, Keychain, Face ID, demo mode. | Code complete; UI not compiled yet (Xcode is not installed on this Mac). |
 | 2 | Native gateway client (port of muse-cli: Noise XX, protobuf, routes), native chat, transcript hand-over when switching accounts, cross-account approvals. | Core logic passes automated checks including interop with muse-cli's Python libraries; UI not compiled; never tested against the real muse.ai. |
 | 3 | Merge mode (priority / round robin) with failover and cooldowns, encrypted account export–import from Muara, Shortcuts / App Intents, Home Screen widget. | Core logic and export tool tested; UI, widget and intents not compiled. |
+
+The app, its documentation and the context it sends to Muse are all in English.
 
 ## Repository layout
 
@@ -28,7 +30,7 @@ All three PRD phases are written:
 | `Packages/MusePoolCore/Sources/CoreCheck` | 241 automated checks (no XCTest), including a protocol-complete fake gateway and Python interop. |
 | `scripts/check-core.sh` | Builds `MusePoolCore` with `swiftc` and runs CoreCheck. Works without Xcode. |
 | `scripts/interop/` | `noise_peer.py` and `proto_check.py`: used by CoreCheck to compare the Swift implementation with muse-cli's real `noise` library and protobuf descriptors. |
-| `scripts/export-from-muara.sh` | Mac tool: exports Muara accounts into an encrypted `.mpx` bundle for import on the iPhone. `scripts/check-export.sh` tests it with fixtures. |
+| `scripts/export-from-muara.sh` | Mac tool: exports Muara accounts into an encrypted `.mpx` bundle for import on the device. `scripts/check-export.sh` tests it with fixtures. |
 | `CONTRIBUTING.md` | How to work on the code: setup, checks, conventions, security rules. |
 
 ## Prerequisites on this Mac
@@ -48,7 +50,7 @@ Xcode that installs is **Xcode 15.2** (iOS 17.2 SDK, Swift 5.9). The app therefo
    first (delete the xip after expanding).
 2. **XcodeGen** is installed at `~/.local/bin/xcodegen` (version 2.42.0, the last binary that runs on macOS 13).
 
-## Building and installing on the iPhone
+## Building and installing on an iPhone or iPad
 
 ```sh
 cd ~/Workdspaces/AI/muse-ios
@@ -62,9 +64,9 @@ In Xcode:
    Apple ID is enough; Xcode creates a "Personal Team"). If the bundle id `id.musepool.app` collides, change it in
    `project.yml` and regenerate. Both targets use the App Group `group.id.musepool`; if the Personal Team refuses
    App Groups, remove the `MusePoolWidget` dependency and target from `project.yml` (the app works without the widget).
-2. Connect the iPhone 15 over USB-C, unlock it, tap **Trust**. On the iPhone: Settings → Privacy & Security →
-   **Developer Mode** → on (the iPhone restarts).
-3. Select the iPhone as destination and press **Run**. First time: Settings → General → VPN & Device Management →
+2. Connect the iPhone or iPad over USB, unlock it, tap **Trust**. On the device: Settings → Privacy & Security →
+   **Developer Mode** → on (the device restarts).
+3. Select the device as destination and press **Run**. First time: Settings → General → VPN & Device Management →
    trust the developer certificate.
 
 Free certificate note: the app must be reinstalled from Xcode every 7 days. With a paid Apple Developer Program
@@ -73,11 +75,13 @@ membership it lasts one year.
 The first compile will likely surface small errors in the UI code, which has never been compiled; the logic in
 `MusePoolCore` has been compiled and tested on macOS.
 
-### The iPhone's iOS version decides the install path
+### The device's iOS version decides the install path
 
-Check Settings → General → About → **iOS Version** on the iPhone.
+Check Settings → General → About → **iOS Version** (or **iPadOS Version**) on the device. Any iPhone or iPad that
+runs iOS 17 or later is supported; the app is universal (`TARGETED_DEVICE_FAMILY = 1,2`) and uses the iPhone
+layout in a resizable window on iPad.
 
-| iOS on the iPhone 15 | With Xcode 15.2 | Path |
+| iOS / iPadOS on the device | With Xcode 15.2 | Path |
 |---|---|---|
 | 17.x | Supported directly. | Run from Xcode as above. |
 | 18.x or 26.x | Xcode 15.2 cannot debug/run on the device (needs iOS 18+ DeviceSupport). Building still works. | (a) Archive → Export (Development) → install the IPA with **Sideloadly** or **AltStore** (both run on macOS 13 with a free Apple ID); or (b) copy the matching iOS DeviceSupport folder from Xcode 16/26 into `Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/DeviceSupport/` (unofficial, usually works). |
@@ -131,12 +135,12 @@ The Python interop checks are skipped (printing `skip:`) when `~/.local/share/uv
   Priorities are set in the account detail screen.
 - **Approvals:** sentinel approvals from every online account in one screen, labelled per account.
 - **Import from Muara:** on the Mac run `scripts/export-from-muara.sh --out ~/Desktop/musepool-export.mpx`
-  (reads `~/.muara`, asks for a passphrase, writes an encrypted file with mode 0600), move the file to the iPhone,
+  (reads `~/.muara`, asks for a passphrase, writes an encrypted file with mode 0600), move the file to the device,
   then Settings → **Import from Muara…** → choose file / paste → passphrase → pick accounts. Cookies go into this
   device's Keychain only.
 - **Expired session:** red "Login needed" badge + banner above the chat → **Log in again** for that account only.
 - **Delete an account:** swipe left in the account list → Delete → named confirmation. The WebKit data store,
-  Keychain item, gateway connection and the record are removed from the iPhone; the muse.ai account is untouched.
+  Keychain item, gateway connection and the record are removed from the device; the muse.ai account is untouched.
 - **Lock:** Settings → Lock with Face ID.
 - **Demo:** welcome screen → **Try demo mode**; demo accounts also work in native chat (offline echo replies).
 

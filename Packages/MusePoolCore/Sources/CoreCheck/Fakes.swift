@@ -73,11 +73,11 @@ actor FakeGateway {
     private var transport: NoiseTransport?
     private(set) var seen: [Seen] = []
     var events: [[String: Any]] = []
-    var sessions: [[String: Any]] = [["session_id": "main", "is_primary": true, "title": "Topik hari ini", "updated_at_ms": 5]]
+    var sessions: [[String: Any]] = [["session_id": "main", "is_primary": true, "title": "Today's topic", "updated_at_ms": 5]]
     var approvals: [[String: Any]] = []
     var decided: [(String, [String: Any])] = []
     var nextSeq: Int64 = 1
-    var replyText = "Halo dari VM palsu"
+    var replyText = "Hello from the fake VM"
     /// Paths that never get an answer (for timeout tests).
     var silentPaths: Set<String> = []
     var chunkBodies = false
@@ -185,7 +185,7 @@ actor FakeGateway {
         let path = String(req.path.split(separator: "?", maxSplits: 1).first ?? "")
         switch (service, req.verb, path) {
         case (.daemon, "GET", "/identity"):
-            return ok(sid, ["display_name": "Pengguna Palsu", "vm_id": "vm-fake"])
+            return ok(sid, ["display_name": "Fake User", "vm_id": "vm-fake"])
         case (.daemon, "GET", "/api/session/list"):
             return ok(sid, ["sessions": sessions])
         case (.daemon, "POST", "/session/start"):

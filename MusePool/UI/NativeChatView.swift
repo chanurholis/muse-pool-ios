@@ -1,7 +1,7 @@
 import SwiftUI
 import MusePoolCore
 
-/// Fase 2: the pool's own chat. Threads on the left-hand list, one conversation at a time.
+/// Phase 2: the pool's own chat. Threads on the left-hand list, one conversation at a time.
 struct NativeChatView: View {
     @Environment(AppModel.self) private var model
     @State private var path: [UUID] = []
@@ -22,11 +22,11 @@ struct NativeChatView: View {
             if path.isEmpty, let id = model.chat.selectedThreadId, model.chat.threads.count == 1 { path = [id] }
         }
         .alert(item: pendingHandoff) { p in
-            let target = model.account(p.toAccountId)?.label ?? "akun lain"
-            return Alert(title: Text("Lanjutkan di \(target)?"),
-                         message: Text("Percakapan ini terakhir dijawab akun lain. \(p.lines) pesan terakhir akan dikirim sebagai konteks ke \(target) supaya jawabannya nyambung."),
-                         primaryButton: .default(Text("Kirim dengan konteks")) { model.chat.confirmPendingHandoff() },
-                         secondaryButton: .cancel(Text("Batal")))
+            let target = model.account(p.toAccountId)?.label ?? "another account"
+            return Alert(title: Text("Continue on \(target)?"),
+                         message: Text("Another account answered this conversation last. The last \(p.lines) messages will be sent to \(target) as context so the reply stays coherent."),
+                         primaryButton: .default(Text("Send with context")) { model.chat.confirmPendingHandoff() },
+                         secondaryButton: .cancel(Text("Cancel")))
         }
     }
 }
@@ -42,15 +42,15 @@ struct ThreadListView: View {
                     Button {
                         model.present(.approvals)
                     } label: {
-                        Label("\(model.chat.approvals.count) persetujuan menunggu", systemImage: "hand.raised.fill")
+                        Label("\(model.chat.approvals.count) pending approval\(model.chat.approvals.count == 1 ? "" : "s")", systemImage: "hand.raised.fill")
                             .foregroundStyle(.orange)
                     }
                 }
             }
             Section {
                 if model.chat.threads.isEmpty {
-                    ContentUnavailableView("Belum ada percakapan", systemImage: "bubble.left.and.bubble.right",
-                                           description: Text("Mulai percakapan baru. Jawaban datang dari akun aktif, atau dari akun terbaik dalam mode Gabung."))
+                    ContentUnavailableView("No conversations yet", systemImage: "bubble.left.and.bubble.right",
+                                           description: Text("Start a new conversation. Replies come from the active account, or from the best available account in Merge mode."))
                         .listRowBackground(Color.clear)
                 }
                 ForEach(model.chat.threads) { t in
@@ -64,8 +64,8 @@ struct ThreadListView: View {
                 }
             } footer: {
                 Text(model.settings.mode == .merge
-                     ? "Mode Gabung: setiap pesan dijawab akun yang tersedia (\(model.settings.strategy == .priority ? "prioritas" : "bergilir")), gagal sebelum terkirim otomatis dialihkan."
-                     : "Mode Pindah: pesan dijawab akun aktif (\(model.activeAccount?.label ?? "-")). Ganti akun lewat header.")
+                     ? "Merge mode: each message is answered by an available account (\(model.settings.strategy == .priority ? "priority" : "round robin")); a failure before the send is redirected automatically."
+                     : "Switch mode: messages are answered by the active account (\(model.activeAccount?.label ?? "-")). Change accounts from the header.")
             }
         }
         .navigationTitle("Chat")
@@ -75,7 +75,7 @@ struct ThreadListView: View {
                     let t = model.chat.newThread()
                     onOpen(t.id)
                 } label: { Image(systemName: "square.and.pencil") }
-                .accessibilityLabel("Percakapan baru")
+                .accessibilityLabel("New conversation")
             }
         }
     }
@@ -95,7 +95,7 @@ struct ThreadRow: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(thread.title).font(.body.weight(.medium)).lineLimit(1)
-                Text(thread.preview.isEmpty ? "Belum ada pesan" : thread.preview)
+                Text(thread.preview.isEmpty ? "No messages yet" : thread.preview)
                     .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer()
@@ -147,7 +147,7 @@ struct ConversationView: View {
                     model.chat.send(t, in: threadId)
                 }
             } else {
-                ContentUnavailableView("Percakapan dihapus", systemImage: "trash")
+                ContentUnavailableView("Conversation deleted", systemImage: "trash")
             }
         }
         .navigationTitle(thread?.title ?? "")
@@ -155,12 +155,12 @@ struct ConversationView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Ubah judul", systemImage: "pencil") {
+                    Button("Rename", systemImage: "pencil") {
                         newTitle = thread?.title ?? ""
                         renaming = true
                     }
                     if let t = thread, !t.sessions.isEmpty {
-                        Section("Di muse.ai") {
+                        Section("On muse.ai") {
                             ForEach(Array(t.sessions.keys), id: \.self) { id in
                                 if let a = model.account(id) {
                                     Label("\(a.label): \(t.sessions[id] ?? "")", systemImage: "link")
@@ -171,10 +171,10 @@ struct ConversationView: View {
                 } label: { Image(systemName: "ellipsis.circle") }
             }
         }
-        .alert("Judul percakapan", isPresented: $renaming) {
-            TextField("Judul", text: $newTitle)
-            Button("Simpan") { model.chat.rename(threadId, to: newTitle) }
-            Button("Batal", role: .cancel) {}
+        .alert("Conversation title", isPresented: $renaming) {
+            TextField("Title", text: $newTitle)
+            Button("Save") { model.chat.rename(threadId, to: newTitle) }
+            Button("Cancel", role: .cancel) {}
         }
         .onAppear { model.chat.selectedThreadId = threadId }
     }
@@ -233,16 +233,16 @@ struct ThinkingRow: View {
     private var status: String {
         for e in events.reversed() {
             switch e {
-            case .connecting(let id): return "Menghubungkan \(model.account(id)?.label ?? "")…"
-            case .handoff(let id, let n): return "Mengirim \(n) pesan konteks ke \(model.account(id)?.label ?? "")…"
-            case .failover(_, let to, let reason): return "Dialihkan ke \(model.account(to)?.label ?? ""): \(reason)"
-            case .thinking(let id): return "\(model.account(id)?.label ?? "Muse") sedang berpikir…"
-            case .draft: return "Sedang menulis…"
-            case .reply: return "Menunggu lanjutan…"
+            case .connecting(let id): return "Connecting to \(model.account(id)?.label ?? "")…"
+            case .handoff(let id, let n): return "Sending \(n) context messages to \(model.account(id)?.label ?? "")…"
+            case .failover(_, let to, let reason): return "Redirected to \(model.account(to)?.label ?? ""): \(reason)"
+            case .thinking(let id): return "\(model.account(id)?.label ?? "Muse") is thinking…"
+            case .draft: return "Writing…"
+            case .reply: return "Waiting for more…"
             default: continue
             }
         }
-        return "Menyiapkan…"
+        return "Preparing…"
     }
 
     var body: some View {
@@ -274,16 +274,16 @@ struct Composer: View {
             if let a = model.activeAccount, model.settings.mode == .switchMode {
                 HStack(spacing: 6) {
                     Circle().fill(AccountPalette.color(a.colorIndex)).frame(width: 8, height: 8)
-                    Text("Dijawab oleh \(a.label)").font(.caption2).foregroundStyle(.secondary)
+                    Text("Answered by \(a.label)").font(.caption2).foregroundStyle(.secondary)
                     if a.displayState().needsLogin {
-                        Text("· perlu login").font(.caption2).foregroundStyle(.red)
+                        Text("· login needed").font(.caption2).foregroundStyle(.red)
                     }
                     Spacer()
                 }
                 .padding(.horizontal, 16)
             }
             HStack(alignment: .bottom, spacing: 8) {
-                TextField("Tulis pesan…", text: $text, axis: .vertical)
+                TextField("Write a message…", text: $text, axis: .vertical)
                     .lineLimit(1...6)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 14).padding(.vertical, 9)
@@ -295,7 +295,7 @@ struct Composer: View {
                         .font(.system(size: 30))
                 }
                 .disabled(busy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .accessibilityLabel("Kirim")
+                .accessibilityLabel("Send")
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 8)

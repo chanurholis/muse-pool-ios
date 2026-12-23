@@ -23,7 +23,7 @@ public struct PoolSettings: Codable, Equatable, Sendable {
     /// Lock again after this many minutes in the background (0 = immediately).
     public var autoLockMinutes: Int
     public var confirmSwitchInChat: Bool
-    /// Fase 2: talk to the gateway directly instead of showing the muse.ai web app.
+    /// Phase 2: talk to the gateway directly instead of showing the muse.ai web app.
     public var nativeChat: Bool
     /// Ask before a turn hands the transcript to another account.
     public var confirmHandoff: Bool

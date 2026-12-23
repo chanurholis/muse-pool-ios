@@ -35,9 +35,11 @@ targets:
       path: MusePool/Info.plist
       properties:
         CFBundleDisplayName: MusePool
-        NSFaceIDUsageDescription: "Membuka kunci MusePool dengan Face ID."
+        NSFaceIDUsageDescription: "Unlock MusePool with Face ID."
         UILaunchScreen: {}
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIRequiresFullScreen: false
         UIApplicationSupportsIndirectInputEvents: true
         ITSAppUsesNonExemptEncryption: false
         CFBundleURLTypes:
@@ -47,9 +49,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: id.musepool.app
         PRODUCT_NAME: MusePool
-        MARKETING_VERSION: "0.2.0"
+        MARKETING_VERSION: "0.3.0"
         CURRENT_PROJECT_VERSION: "1"
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         # Set your Apple ID team here or in Xcode > Signing & Capabilities (a free personal team works).
         DEVELOPMENT_TEAM: ""
@@ -79,9 +81,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: id.musepool.app.widget
         PRODUCT_NAME: MusePoolWidget
-        MARKETING_VERSION: "0.2.0"
+        MARKETING_VERSION: "0.3.0"
         CURRENT_PROJECT_VERSION: "1"
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""
         SKIP_INSTALL: YES
