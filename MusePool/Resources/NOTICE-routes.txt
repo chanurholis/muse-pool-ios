@@ -1,0 +1,2 @@
+routes.json berasal dari muse-cli 0.3.33 (https://github.com/nikships/muse-cli), lisensi MIT.
+Berisi tabel rute gateway muse.ai (nama metode -> verb HTTP + path). Tidak ada rahasia di dalamnya.

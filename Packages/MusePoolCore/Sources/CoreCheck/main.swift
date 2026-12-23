@@ -211,6 +211,8 @@ check(snap.settings.warmLimit == 3 && snap.settings.mode == .switchMode, "tolera
 let diag = Diagnostics.report(accounts: full.accounts, settings: full.settings, appVersion: "0.1", system: "iOS 17", now: now)
 check(diag.contains("accounts=10") && diag.contains("\"A0\""), "diagnostics lists accounts")
 
+runPhase2Checks()
+
 if failed == 0 {
     print("OK: \(passed) checks passed")
 } else {
